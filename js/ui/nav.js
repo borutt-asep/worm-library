@@ -2,7 +2,7 @@
 //  Home  : kembali ke tampilan pilih skin (game awal, mode Skin, semua kategori, pencarian kosong) lalu gulir ke atas.
 //  About : pindah ke tab About (menggantikan daftar skin, bukan popup): penjelasan, pembuat, dan cacing bergerak.
 //          Cacing memakai animasi yang sama dengan Preview skin (js/ui/preview.js), skinnya berganti tiap beberapa detik.
-//          Panjang cacing = jumlah tile ASLI tiap skin (opsi raw), jadi tiap skin punya panjang berbeda.
+//          Panjang cacing diatur di ABOUT_CONFIG (js/config/config.js): min, max, dan mode.
 // Game awal = Wormate; kalau dikunci (LOCK_CONFIG di config.js), game pertama yang tidak terkunci.
 
 (function(){
@@ -12,7 +12,15 @@
   // skin untuk cacing di About: Abstraction, Space, dan Patterned dari Wormate (tile banyak, gambarnya ramai)
   const POOL=G.filter(g=>['Abstraction','Space','Patterned','Striped'].includes(g.name)).flatMap(g=>g.items).filter(s=>s.b.length>=6);
   let pi=Math.floor(Math.random()*Math.max(1,POOL.length)),tm=0;
-  const showWorm=()=>{if(POOL.length)pvStart(cv,POOL[pi%POOL.length],{raw:true})};
+  // panjang cacing (jumlah segmen) diatur di js/config/config.js -> ABOUT_CONFIG
+  const AC=(typeof ABOUT_CONFIG!=='undefined'&&ABOUT_CONFIG)||{};
+  const lo=Math.max(2,Math.round(+AC.min||24)),hi=Math.max(lo,Math.round(+AC.max||42));
+  const lenOf=s=>{
+    if(hi===lo)return lo;
+    if(AC.mode==='random')return lo+Math.floor(Math.random()*(hi-lo+1));
+    return lo+((((+s.id||0)*2654435761)>>>0)%(hi-lo+1));   // tetap per skin, beda antar skin
+  };
+  const showWorm=()=>{if(POOL.length){const s=POOL[pi%POOL.length];pvStart(cv,s,{raw:true,n:lenOf(s)})}};
   const nextWorm=()=>{pi++;showWorm()};
 
   function showAbout(){
