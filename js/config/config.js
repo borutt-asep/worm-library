@@ -27,7 +27,7 @@ const TILE_CONFIG={
   //   0  = tanpa potong, tile persis seperti di atlas (garis oranye/hijau dari tile tetangga akan terlihat)
   //   12 = bawaan, membuang seluruh sisa warna tetangga
   //   makin besar = potong makin ke tengah (maks. 24). Hanya tile warna polos; tile bercorak tidak pernah dipotong.
-  crop:12
+  crop:1
 };
 
 // KONFIGURASI MATA + MULUT cacing di kartu & Preview skin (diambil dari atlas kepala game).
@@ -35,4 +35,18 @@ const TILE_CONFIG={
 const FACE_CONFIG={
   eyes:null,
   mouth:null
+};
+
+// KONFIGURASI PANJANG CACING di banner tab About (cacing bergerak di atas background heksagon).
+// Satuan = jumlah segmen (1 segmen = 1 bulatan tile). Ubah, simpan, lalu refresh halaman.
+const ABOUT_CONFIG={
+  // Panjang terpendek dan terpanjang. Tiap skin dapat panjang di antara dua angka ini.
+  //   Mau semua cacing panjangnya sama persis: isi min dan max dengan angka yang sama (mis. 30 dan 30).
+  //   Cacing otomatis dipotong kalau lebih lebar dari banner (di HP angkanya jadi lebih kecil sendiri).
+  min:42,
+  max:42,
+
+  // 'skin'   = tiap skin punya panjang sendiri yang tetap (skin yang sama selalu sama panjang, antar skin beda)
+  // 'random' = panjang diacak tiap kali cacing ditampilkan
+  mode:'skin'
 };
