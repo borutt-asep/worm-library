@@ -43,8 +43,8 @@ const ABOUT_CONFIG={
   // Panjang terpendek dan terpanjang. Tiap skin dapat panjang di antara dua angka ini.
   //   Mau semua cacing panjangnya sama persis: isi min dan max dengan angka yang sama (mis. 30 dan 30).
   //   Cacing otomatis dipotong kalau lebih lebar dari banner (di HP angkanya jadi lebih kecil sendiri).
-  min:100,
-  max:100,
+  min:150,
+  max:150,
 
   // 'skin'   = tiap skin punya panjang sendiri yang tetap (skin yang sama selalu sama panjang, antar skin beda)
   // 'random' = panjang diacak tiap kali cacing ditampilkan
