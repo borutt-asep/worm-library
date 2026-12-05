@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#050507">
+<!-- terapkan tema tersimpan lebih awal supaya tidak berkedip -->
+<script>try{if(localStorage.getItem('skinlib-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <title>Skin Library</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐛%3C/text%3E%3C/svg%3E">
 
@@ -47,6 +49,7 @@
   <div class="htop">
     <div class="eyebrow">Wormate &middot; Timap &middot; Koleksi lengkap</div>
     <nav class="hnav" aria-label="Menu utama">
+      <div class="themesw" id="themeSw" role="group" aria-label="Tema warna"><button type="button" data-theme="purple" class="on"><i aria-hidden="true">&#9790;</i> Ungu</button><button type="button" data-theme="light"><i aria-hidden="true">&#9728;</i> Putih</button></div>
       <button class="hbtn on" id="navHome" type="button"><span aria-hidden="true">&#8962;</span> Home</button>
       <button class="hbtn" id="navAbout" type="button"><span aria-hidden="true">&#9432;</span> About</button>
     </nav>
@@ -158,6 +161,7 @@
 <script src="js/ui/controls.js"></script>
 <script src="js/ui/lock.js"></script>
 <script src="js/ui/nav.js"></script>
+<script src="js/ui/theme.js"></script>
 
 <!-- ============ START ============ -->
 <script src="js/main.js"></script>
