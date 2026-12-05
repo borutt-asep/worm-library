@@ -1,0 +1,43 @@
+// Ganti game (Wormate / Timap / Wormate 2024-2021) dan ganti mode (Skin / Kepala).
+
+// Teks subjudul & placeholder pencarian sesuai game + mode
+function modeText(m){
+  if(game==='wormate'){
+    return{
+      sub:m==='skin'
+        ?`${total} skin dalam ${G.length} kategori, dari Simple sampai Season of Love. Klik skin untuk simpan sebagai JSON.`
+        :`${htotal} item kepala: mata, mulut, kacamata, dan topi. Klik item untuk melihat lebih besar, lihat kode JSON, dan download.`,
+      ph:m==='skin'?'Cari skin (nama negara, ID)\u2026':'Cari item kepala (ID, mata, topi\u2026)'
+    };
+  }
+  const tt=GT.reduce((a,g)=>a+g.items.length,0),ht=HGT.reduce((a,g)=>a+g.items.length,0);
+  return{
+    sub:SKG[game]
+      ?`${LST().reduce((a,g)=>a+g.items.length,0)} skin ${SKG[game].name} dalam ${LST().length} kategori (registry revisi ${SKG[game].rev}). Klik skin untuk simpan sebagai JSON.`
+      :m==='skin'
+        ?`${tt} skin Timap dalam ${GT.length} kategori (sesuai registry store). Klik skin untuk simpan sebagai JSON.`
+        :`${ht} item kepala Timap: mata, mulut, kacamata, dan topi. Klik item untuk melihat lebih besar, lihat kode JSON, dan download.`,
+    ph:SKG[game]
+      ?'Cari skin '+SKG[game].name+' (nama negara, ID)\u2026'
+      :m==='skin'?'Cari skin Timap (nama grup, ID)\u2026':'Cari item kepala Timap (ID, mata, topi\u2026)'
+  };
+}
+
+function setMode(m){
+  if(SKG[game])m='skin';   // game Wormate 2024/2022/2021 hanya punya skin
+  mode=m;cur='all';term='';$('q').value='';
+  document.body.classList.toggle('head',m==='head');
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const t=modeText(m);$('sub').textContent=t.sub;$('q').placeholder=t.ph;
+  pills();render();scrollTo({top:0});
+}
+
+function setGame(gm){
+  if(gm===game)return;
+  game=gm;
+  document.body.classList.toggle('timap',gm==='timap');
+  document.body.classList.toggle('w24',!!SKG[gm]);
+  document.querySelectorAll('.gm').forEach(b=>b.classList.toggle('on',b.dataset.gm===gm));
+  document.documentElement.style.setProperty('--b',cssUrl(gm==='timap'?TMA2:ATLAS2));   // atlas kepala untuk .himg
+  setMode('skin');
+}

@@ -1,0 +1,62 @@
+/* Tampilan cacing: canvas .worm dan segmen CSS .seg */
+
+.noeyes .seg:first-child::before,.noeyes .seg:first-child::after {
+  display:none;
+}
+
+.worm {
+  display:block;
+  margin:0 auto;
+  max-width:100%;
+  height:auto;
+}
+
+.seg {
+  position:relative;
+  width:var(--sz);
+  height:var(--sz);
+  margin-right:calc(var(--sz)*var(--ov)*-1);
+  border-radius:50%;
+  background-image:var(--a);
+  background-repeat:no-repeat;
+  flex:none;
+}
+
+.seg:first-child {
+  margin-right:0;
+}
+
+.seg:first-child::before,.seg:first-child::after {
+  content:"";
+  position:absolute;
+  right:10%;
+  width:32%;
+  height:32%;
+  border-radius:50%;
+  background:radial-gradient(circle at 68% 50%,#111 0 30%,#fff 33%);
+}
+
+.seg:first-child::before {
+  top:12%;
+}
+
+.seg:first-child::after {
+  bottom:12%;
+}
+
+.big {
+  display:flex;
+  flex-direction:row-reverse;
+  justify-content:center;
+  padding:10px 0;
+  margin:10px 0;
+  overflow-x:auto;
+}
+
+.big {
+  --sz:calc(var(--csz)*2);
+}
+
+.big .seg:first-child {
+  margin-right:0;
+}

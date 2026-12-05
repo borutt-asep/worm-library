@@ -1,0 +1,193 @@
+/* Reset, body, tipografi dasar, hero header, latar aurora, section & judul */
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  background:var(--bg);
+  scroll-padding-top:calc(env(safe-area-inset-top,0px) + 150px);
+  -webkit-text-size-adjust:100%;
+}
+
+body {
+  margin:0;
+  background:transparent;
+  color:var(--ink);
+  font:15px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+
+::selection {
+  background:var(--acc);
+  color:#fff;
+}
+
+/* scrollbar tipis */
+* {
+  scrollbar-width:thin;
+  scrollbar-color:#2a2a38 transparent;
+}
+::-webkit-scrollbar { width:10px; height:8px; }
+::-webkit-scrollbar-thumb { background:#2a2a38; border-radius:99px; border:2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background:#3a3a4e; }
+
+/* ---------- Latar: statis (tanpa blur/animasi supaya ringan) ---------- */
+.aurora {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(60vmax 45vmax at 8% -8%,rgba(255,79,139,.20),transparent 70%),
+    radial-gradient(55vmax 45vmax at 95% 6%,rgba(139,92,246,.20),transparent 70%),
+    radial-gradient(50vmax 40vmax at 50% 112%,rgba(37,99,235,.12),transparent 70%),
+    var(--bg);
+}
+
+.aurora i { display:none; }
+
+.aurora::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(80% 60% at 50% 0%,#000 0%,transparent 75%);
+  mask-image:radial-gradient(80% 60% at 50% 0%,#000 0%,transparent 75%);
+}
+
+/* ---------- Progress scroll (browser yang mendukung) ---------- */
+#prog {
+  position:fixed;
+  top:0; left:0;
+  height:2px;
+  width:100%;
+  background:var(--grad);
+  transform-origin:0 50%;
+  transform:scaleX(0);
+  z-index:30;
+  box-shadow:0 0 12px var(--acc);
+}
+
+@supports (animation-timeline:scroll()) {
+  #prog {
+    animation:prog linear both;
+    animation-timeline:scroll(root block);
+  }
+  @keyframes prog { to { transform:scaleX(1); } }
+}
+
+/* ---------- Hero header ---------- */
+header {
+  padding:44px 20px 18px;
+  max-width:1200px;
+  margin:auto;
+}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font:600 12px/1 "Inter",sans-serif;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--mute);
+  padding:8px 14px;
+  border:1px solid var(--line);
+  border-radius:99px;
+  background:rgba(255,255,255,.03);
+  margin-bottom:18px;
+  animation:rise .8s var(--ease) both;
+}
+
+.eyebrow::before {
+  content:"";
+  width:7px; height:7px;
+  border-radius:50%;
+  background:var(--good);
+  box-shadow:0 0 8px var(--good);
+}
+
+h1 {
+  font:800 clamp(38px,8vw,76px)/.98 "Sora","Inter",sans-serif;
+  margin:0;
+  letter-spacing:-.04em;
+  animation:rise .9s .08s var(--ease) both;
+}
+
+h1 span {
+  background:linear-gradient(100deg,#ff7fb0 0%,var(--acc) 35%,var(--acc2) 90%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.sub {
+  color:var(--mute);
+  margin:14px 0 0;
+  max-width:680px;
+  font-size:16px;
+  line-height:1.6;
+  animation:rise .9s .18s var(--ease) both;
+}
+
+@keyframes rise {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:none; }
+}
+
+/* ---------- Section & judul ---------- */
+section {
+  margin-top:44px;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 600px;
+}
+
+h2 {
+  font:700 24px/1.1 "Sora","Inter",sans-serif;
+  letter-spacing:-.02em;
+  margin:0 0 4px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+h2::before {
+  content:"";
+  width:4px;
+  height:22px;
+  border-radius:4px;
+  background:var(--grad);
+  box-shadow:0 0 14px color-mix(in srgb,var(--acc) 70%,transparent);
+}
+
+h2 small {
+  font:600 12px "Inter",sans-serif;
+  color:var(--mute);
+  padding:4px 10px;
+  border:1px solid var(--line);
+  border-radius:99px;
+  background:rgba(255,255,255,.03);
+  letter-spacing:.02em;
+}
+
+.empty {
+  color:var(--mute);
+  padding:80px 0;
+  text-align:center;
+  animation:rise .5s var(--ease) both;
+}
+
+/* Hormati preferensi kurangi gerak */
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+}

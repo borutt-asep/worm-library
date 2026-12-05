@@ -1,0 +1,7 @@
+{
+  "name": "skin-library",
+  "version": "1.0.0",
+  "description": "Skin Library (Wormate / Timap) - versi terstruktur",
+  "private": true,
+  "scripts": { "start": "node server.js" }
+}

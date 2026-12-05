@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050507">
+<title>Skin Library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐛%3C/text%3E%3C/svg%3E">
+
+<!-- Font (opsional; kalau offline otomatis pakai font sistem) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+
+<!-- Style (urutan penting: variabel dulu, lalu base, layout, kartu, cacing, dialog) -->
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/worm.css">
+<link rel="stylesheet" href="css/dialog.css">
+</head>
+<body>
+
+<!-- Latar animasi & progress scroll -->
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="prog" aria-hidden="true"></div>
+
+<!-- Pilih game -->
+<nav id="games" aria-label="Pilih game">
+  <button class="gm" data-gm="timap" type="button">Timap<small>Skin &amp; Kepala</small></button>
+  <button class="gm on" data-gm="wormate" type="button">Wormate<small>Skin &amp; Kepala</small></button>
+  <button class="gm" data-gm="w25" type="button">Wormate 2025<small>Skin</small></button>
+  <button class="gm" data-gm="w24" type="button">Wormate 2024<small>Skin</small></button>
+  <button class="gm" data-gm="w24v2" type="button">Wormate 2024 v2<small>Skin</small></button>
+  <button class="gm" data-gm="w24v3" type="button">Wormate 2024 v3<small>Skin</small></button>
+  <button class="gm" data-gm="w23" type="button">Wormate 2023<small>Skin</small></button>
+  <button class="gm" data-gm="w22" type="button">Wormate 2022<small>Skin</small></button>
+  <button class="gm" data-gm="w21" type="button">Wormate 2021<small>Skin</small></button>
+  <button class="gm" data-gm="w20" type="button">Wormate 2020<small>Skin</small></button>
+  <button class="gm" data-gm="w20v2" type="button">Wormate 2020 v2<small>Skin</small></button>
+  <button class="gm" data-gm="w16" type="button">Wormate 2016<small>Skin</small></button>
+</nav>
+
+<header>
+  <div class="htop">
+    <div class="eyebrow">Wormate &middot; Timap &middot; Koleksi lengkap</div>
+    <nav class="hnav" aria-label="Menu utama">
+      <button class="hbtn on" id="navHome" type="button"><span aria-hidden="true">&#8962;</span> Home</button>
+      <button class="hbtn" id="navAbout" type="button"><span aria-hidden="true">&#9432;</span> About</button>
+    </nav>
+  </div>
+  <h1>Skin <span>Library</span></h1>
+  <p class="sub" id="sub"></p>
+</header>
+
+<!-- Bar sticky: mode, pencarian, kategori, config -->
+<div class="bar"><div>
+  <div class="modes">
+    <button class="mode on" data-m="skin" type="button">Skin</button>
+    <button class="mode" data-m="head" type="button">Kepala</button>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Cari skin (nama negara, ID)…">
+  <div class="pills" id="pills"></div>
+  <details class="cfg">
+    <summary>⚙ Config segmen</summary>
+    <div class="cg">
+      <label>Ukuran <b id="vSz">36px</b><input id="cSz" type="range" min="24" max="56" value="36"></label>
+      <label>Rapat / overlap <b id="vOv">75%</b><input id="cOv" type="range" min="30" max="92" value="75"></label>
+      <label>Jumlah segmen <b id="vN">14</b><input id="cN" type="range" min="4" max="20" value="14"></label>
+      <label title="0 = tile asli atlas. Makin besar = potongan makin ke tengah bulatan (sisa warna tile tetangga hilang). Hanya tile warna polos.">Potong tile <b id="vCrop">12px</b><input id="cCrop" type="range" min="0" max="24" value="12"></label>
+      <label class="ck"><input id="cEye" type="checkbox" checked>&nbsp;Mata</label>
+      <label class="ck"><input id="cGlow" type="checkbox" checked>&nbsp;Glow</label>
+      <label>Susunan file JSON<select id="cLay" class="search" style="margin:0;padding:4px 8px"><option value="h">Horizontal</option><option value="v">Vertikal</option></select></label>
+      <label>Urutan tile<select id="cOrd" class="search" style="margin:0;padding:4px 8px"><option value="n">Sesuai library (dibalik)</option><option value="r">Urutan asli registry</option></select></label>
+      <label>Geser urutan tile <b id="vOff">0</b><input id="cOff" type="range" min="0" max="15" value="0"></label>
+      <button class="pill" id="cRst" type="button">Reset</button>
+    </div>
+  </details>
+</div></div>
+
+<!-- Tab About: menggantikan daftar skin saat tombol About dipencet -->
+<section id="aboutV" aria-labelledby="abT">
+  <div class="abp">
+    <canvas id="abWorm" class="abworm" aria-hidden="true"></canvas>
+  </div>
+  <div class="abg">
+    <div class="abk"><b>1</b><h3>Pilih game</h3><p>Pilih Timap atau salah satu versi Wormate di menu game. Timap dan Wormate punya tab Skin dan Kepala, versi lain hanya skin.</p></div>
+    <div class="abk"><b>2</b><h3>Lihat preview</h3><p>Klik kartu skin untuk membuka detail. <em>Preview tile</em> menampilkan potongan tile, <em>Preview skin</em> menampilkan cacing bergerak seperti di layar pilih skin.</p></div>
+    <div class="abk"><b>3</b><h3>Simpan JSON</h3><p>Download atau salin JSON skin. Isinya jumlah tile, warna glow, dan gambar PNG dari semua tile. Skin yang lebih dari 9 tile dipadatkan jadi 9 tile.</p></div>
+    <div class="abk"><b>4</b><h3>Config segmen</h3><p>Atur ukuran, overlap, jumlah segmen, mata, glow, seberapa dekat tile dipotong, serta susunan dan urutan tile di file JSON.</p></div>
+  </div>
+    <div class="abc abbot">
+      <p class="ab-by">Dibuat oleh</p>
+      <p class="ab-name">AMC Boruto</p>
+      <h2 id="abT">Tentang Skin Library</h2>
+      <p class="ab-txt">Skin Library adalah koleksi skin dan kepala cacing dari Wormate (2016 sampai 2025) dan Timap. Pilih game, lihat tampilannya di kartu, buka preview-nya, lalu simpan sebagai file JSON.</p>
+    </div>
+  <p class="abf"><button class="hbtn on" id="abBack" type="button"><span aria-hidden="true">&#8962;</span> Kembali ke daftar skin</button></p>
+</section>
+
+<!-- Daftar skin / kepala dirender ke sini -->
+<main id="main"></main>
+
+<footer class="site">&copy; 2026 by AMC Boruto.</footer>
+
+<button id="top" type="button" aria-label="Kembali ke atas">&uarr;</button>
+<div id="toast"></div>
+<dialog id="dlg"><button class="close" id="x">Tutup</button><div id="dbody"></div></dialog>
+
+<!-- ============ DATA (hanya data, tanpa logika) ============ -->
+<script src="js/data/wormate-skins.js"></script>
+<script src="js/data/wormate-heads.js"></script>
+<script src="js/data/wormate-head-registry.js"></script>
+<script src="js/data/timap-skins.js"></script>
+<script src="js/data/timap-heads.js"></script>
+<script src="js/data/timap-head-registry.js"></script>
+<script src="js/data/skins-w2025.js"></script>
+<script src="js/data/skins-w2024.js"></script>
+<script src="js/data/skins-w2024v2.js"></script>
+<script src="js/data/skins-w2024v3.js"></script>
+<script src="js/data/skins-w2023.js"></script>
+<script src="js/data/skins-w2022.js"></script>
+<script src="js/data/skins-w2021.js"></script>
+<script src="js/data/skins-w2020.js"></script>
+<script src="js/data/skins-w2020v2.js"></script>
+<script src="js/data/skins-w2016.js"></script>
+
+<!-- ============ CONFIG ============ -->
+<script src="js/config/assets.js"></script>
+<script src="js/config/games.js"></script>
+<script src="js/config/config.js"></script>
+
+<!-- ============ CORE ============ -->
+<script src="js/core/dom.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/format.js"></script>
+<script src="js/core/atlas-loader.js"></script>
+
+<!-- ============ RENDER ============ -->
+<script src="js/render/render.js"></script>
+<script src="js/render/render-skin.js"></script>
+<script src="js/render/face.js"></script>
+<script src="js/render/skin-canvas.js"></script>
+<script src="js/render/render-skin-css.js"></script><!-- legacy, boleh dihapus -->
+<script src="js/render/render-head.js"></script>
+
+<!-- ============ EXPORT ============ -->
+<script src="js/export/export-skin.js"></script>
+<script src="js/export/export-head.js"></script>
+<script src="js/export/save.js"></script>
+
+<!-- ============ UI ============ -->
+<script src="js/ui/modal.js"></script>
+<script src="js/ui/preview.js"></script>
+<script src="js/ui/games.js"></script>
+<script src="js/ui/controls.js"></script>
+<script src="js/ui/lock.js"></script>
+<script src="js/ui/nav.js"></script>
+
+<!-- ============ START ============ -->
+<script src="js/main.js"></script>
+</body>
+</html>

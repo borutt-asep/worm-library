@@ -1,0 +1,419 @@
+/* Nav game, bar sticky, search, pills, tab mode, config segmen */
+
+/* ---------- Nav pilih game ---------- */
+#games {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:8px;
+  max-width:1200px;
+  margin:18px auto 0;
+  padding:0 20px;
+}
+
+.gm {
+  position:relative;
+  white-space:nowrap;
+  padding:12px 12px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  color:var(--ink);
+  font:700 13.5px "Sora","Inter",sans-serif;
+  letter-spacing:-.01em;
+  cursor:pointer;
+  text-align:left;
+  overflow:hidden;
+  transition:transform .3s var(--ease),border-color .3s,box-shadow .3s,background .3s;
+  animation:rise .7s var(--ease) both;
+}
+
+.gm:nth-child(1){animation-delay:.10s} .gm:nth-child(2){animation-delay:.14s}
+.gm:nth-child(3){animation-delay:.18s} .gm:nth-child(4){animation-delay:.22s}
+.gm:nth-child(5){animation-delay:.26s} .gm:nth-child(6){animation-delay:.30s}
+.gm:nth-child(7){animation-delay:.34s} .gm:nth-child(8){animation-delay:.38s} .gm:nth-child(9){animation-delay:.42s} .gm:nth-child(10){animation-delay:.46s} .gm:nth-child(11){animation-delay:.50s} .gm:nth-child(12){animation-delay:.54s}
+
+.gm:hover {
+  transform:translateY(-2px);
+  border-color:var(--line2);
+}
+
+.gm:active { transform:scale(.97); }
+
+.gm.on {
+  background:var(--grad);
+  color:var(--accink);
+  border-color:transparent;
+  box-shadow:0 10px 30px -10px color-mix(in srgb,var(--acc) 80%,transparent),
+             0 0 0 1px rgba(255,255,255,.15) inset;
+}
+
+.gm small {
+  display:block;
+  font:500 11px "Inter",sans-serif;
+  opacity:.7;
+  margin-top:3px;
+  letter-spacing:.02em;
+}
+
+/* ---------- Bar sticky ---------- */
+.bar {
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:5;
+  margin-top:14px;
+  background:rgba(5,5,7,.94);
+  border-bottom:1px solid var(--line);
+  padding:12px 20px;
+}
+
+.bar>div {
+  max-width:1200px;
+  margin:auto;
+}
+
+/* ---------- Mode: Skin / Kepala (segmented) ---------- */
+.modes {
+  display:flex;
+  gap:4px;
+  padding:4px;
+  margin-bottom:10px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.03);
+}
+
+.mode {
+  flex:1;
+  padding:10px;
+  border-radius:10px;
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  font:700 14px "Sora","Inter",sans-serif;
+  cursor:pointer;
+  transition:background .35s var(--ease),color .25s,box-shadow .35s;
+}
+
+.mode:hover { color:var(--ink); }
+
+.mode.on {
+  background:#fff;
+  color:#09090c;
+  box-shadow:0 6px 20px -6px rgba(255,255,255,.35);
+}
+
+/* ---------- Search ---------- */
+.search {
+  width:100%;
+  padding:12px 16px 12px 44px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238d8d9b' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px 50%;
+  color:var(--ink);
+  font:inherit;
+  margin-bottom:10px;
+  outline:none;
+  transition:border-color .25s,box-shadow .25s,background-color .25s;
+}
+
+.search::placeholder { color:#6d6d7b; }
+
+.search:focus {
+  border-color:color-mix(in srgb,var(--acc) 70%,transparent);
+  background-color:rgba(255,255,255,.06);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent),
+             0 8px 30px -10px color-mix(in srgb,var(--acc) 50%,transparent);
+}
+
+select.search {
+  background-image:none;
+  padding-left:10px !important;
+}
+
+/* ---------- Pills kategori ---------- */
+.pills {
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding:2px 0 4px;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);
+}
+
+.pill {
+  flex:none;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:var(--ink);
+  padding:7px 14px;
+  border-radius:99px;
+  font:600 13px "Inter",sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:transform .25s var(--ease),background .25s,border-color .25s,box-shadow .3s;
+}
+
+.pill:hover {
+  border-color:var(--line2);
+  background:rgba(255,255,255,.08);
+  transform:translateY(-1px);
+}
+
+.pill:active { transform:scale(.95); }
+
+.pill b {
+  color:var(--mute);
+  font-weight:600;
+  margin-left:6px;
+  font-size:12px;
+}
+
+.pill.on {
+  background:var(--grad);
+  color:var(--accink);
+  border-color:transparent;
+  box-shadow:0 6px 22px -8px color-mix(in srgb,var(--acc) 90%,transparent);
+}
+
+.pill.on b {
+  color:inherit;
+  opacity:.8;
+}
+
+/* ---------- Main ---------- */
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:0 20px 90px;
+}
+
+/* ---------- Config segmen ---------- */
+.cfg {
+  margin-top:8px;
+  font-size:13px;
+}
+
+.cfg summary {
+  cursor:pointer;
+  color:var(--mute);
+  list-style:none;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 12px;
+  border-radius:99px;
+  border:1px solid transparent;
+  transition:color .2s,border-color .2s,background .2s;
+  user-select:none;
+}
+
+.cfg summary::-webkit-details-marker { display:none; }
+
+.cfg summary::after {
+  content:"";
+  width:7px; height:7px;
+  border-right:2px solid currentColor;
+  border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translateY(-2px);
+  transition:transform .3s var(--ease);
+}
+
+.cfg[open] summary::after { transform:rotate(225deg) translateY(-2px); }
+
+.cfg summary:hover {
+  color:var(--ink);
+  border-color:var(--line);
+  background:rgba(255,255,255,.04);
+}
+
+.cg {
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  align-items:center;
+  margin-top:8px;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:rgba(255,255,255,.03);
+  animation:rise .45s var(--ease) both;
+}
+
+.cg label {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:140px;
+  color:var(--mute);
+}
+
+.cg b {
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+
+.cg .ck {
+  flex-direction:row;
+  align-items:center;
+  min-width:0;
+}
+
+.cg input[type=range],
+.cg input[type=checkbox] { accent-color:var(--acc); }
+
+body.head .cfg { display:none; }
+body.w24 .modes { display:none; }
+
+@media (min-width:1560px) {
+  #games {
+    position:fixed;
+    top:150px;
+    left:calc(50% - 780px);
+    width:160px;
+    display:flex;
+    flex-direction:column;
+    margin:0;
+    padding:0;
+    z-index:6;
+  }
+  .gm { flex:none; }
+}
+
+@media (max-width:560px) {
+  header { padding-top:30px; }
+  .bar { padding:10px 14px; }
+  #games, main { padding-left:14px; padding-right:14px; }
+  /* nav game jadi satu baris yang bisa digeser */
+  #games {
+    display:flex;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:none;
+  }
+  #games::-webkit-scrollbar { display:none; }
+  .gm { flex:none; min-width:128px; padding:10px 12px; }
+}
+
+/* ---------- Tombol kembali ke atas ---------- */
+#top {
+  position:fixed;
+  right:calc(18px + env(safe-area-inset-right,0px));
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  width:46px; height:46px;
+  border-radius:50%;
+  border:1px solid var(--line2);
+  background:rgba(20,20,30,.75);
+  color:var(--ink);
+  font-size:18px;
+  cursor:pointer;
+  z-index:15;
+  opacity:0;
+  transform:translateY(20px) scale(.8);
+  pointer-events:none;
+  transition:opacity .3s,transform .4s var(--ease),box-shadow .3s,background .3s;
+}
+
+#top.on {
+  opacity:1;
+  transform:none;
+  pointer-events:auto;
+}
+
+#top:hover {
+  background:var(--grad);
+  border-color:transparent;
+  box-shadow:0 10px 30px -8px var(--acc);
+  transform:translateY(-3px);
+}
+
+/* Kunci tombol game & tab Config (js/ui/lock.js, diatur di js/config/config.js) */
+.gm.locked { padding-right:34px; cursor:not-allowed; opacity:.55; }
+.gm.locked:hover, .gm.locked:active { transform:none; }
+.gm .lk { position:absolute; top:8px; right:10px; font-size:12px; line-height:1; pointer-events:none; }
+.cfg.locked summary { cursor:not-allowed; opacity:.55; }
+.cfg.locked summary:hover { transform:none; }
+.cfg summary .lk-cfg { position:static; display:inline-block; margin-left:8px; }
+
+
+/* ---------- Tombol Home & About (bagian atas) ---------- */
+.htop { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.htop .eyebrow { margin-bottom:0; }
+.hnav { display:flex; gap:8px; animation:rise .8s .05s var(--ease) both; }
+.hbtn {
+  display:inline-flex; align-items:center; gap:7px;
+  font:600 13px/1 "Inter",sans-serif;
+  color:var(--ink);
+  padding:10px 16px;
+  border:1px solid var(--line);
+  border-radius:99px;
+  background:rgba(255,255,255,.04);
+  cursor:pointer;
+  transition:background .25s,border-color .25s,transform .25s var(--ease);
+}
+.hbtn span { font-size:15px; line-height:1; opacity:.85; }
+.hbtn:hover { background:rgba(255,255,255,.1); border-color:var(--line2); transform:translateY(-1px); }
+.hbtn:active { transform:scale(.97); }
+.hbtn.on { background:var(--grad); border-color:transparent; color:var(--accink); }
+.hbtn.on span { opacity:1; }
+.hbtn:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+
+
+/* ---------- Tab About (menggantikan daftar skin) ---------- */
+#aboutV { display:none; max-width:1200px; margin:0 auto; padding:10px 20px 60px; }
+body.about #aboutV { display:block; animation:rise .6s var(--ease) both; }
+body.about .bar, body.about #main, body.about #sub { display:none; }
+
+.abp {
+  position:relative; overflow:hidden; text-align:center;
+  border:1px solid var(--line2); border-radius:28px;
+  /* background pola heksagon (tile 512x256), diredam supaya tulisan tetap terbaca */
+  background:
+    radial-gradient(85% 90% at 50% 50%,rgba(5,5,7,0) 0%,rgba(5,5,7,.55) 100%),
+    url("../assets/bg/bg-pattern-pow2-ARENA.png") center top/512px 256px repeat,
+    #08080c;
+  box-shadow:0 40px 100px -40px #000, 0 0 0 1px rgba(255,255,255,.04) inset;
+}
+.abworm { display:block; width:min(100%,600px); height:200px; margin:26px auto 26px; }
+.abc { padding:6px 24px 34px; }
+.ab-by { margin:0; font:600 12px/1 "Inter",sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#b4b4c2; }
+.ab-name {
+  margin:10px 0 20px; font:800 clamp(34px,6vw,54px)/1.05 "Sora","Inter",sans-serif; letter-spacing:-.03em;
+  background:linear-gradient(100deg,#ff7fb0 0%,var(--acc) 35%,var(--acc2) 90%); -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.abc h2 { display:block; margin:0 0 10px; font:700 20px/1.2 "Sora","Inter",sans-serif; color:var(--ink); }
+.abc h2::before, .abc h2::after { content:none; display:none; }
+.ab-txt { max-width:640px; margin:0 auto; font:400 15px/1.65 "Inter",sans-serif; color:#c3c3cf; text-shadow:0 1px 8px #000; }
+
+.abg { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:16px; }
+.abk {
+  position:relative; padding:20px 20px 22px; border:1px solid var(--line); border-radius:20px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+}
+.abk b {
+  display:inline-grid; place-items:center; width:30px; height:30px; margin-bottom:12px;
+  border-radius:50%; background:var(--grad); color:var(--accink); font:700 14px/1 "Inter",sans-serif;
+}
+.abk h3 { margin:0 0 6px; font:700 16px/1.2 "Sora","Inter",sans-serif; color:var(--ink); }
+.abk p { margin:0; font:400 13.5px/1.6 "Inter",sans-serif; color:var(--mute); }
+.abk em { font-style:normal; color:var(--ink); font-weight:600; }
+.abf { margin:22px 0 0; text-align:center; }
+@media (max-width:560px){ #aboutV { padding:6px 14px 50px; } .abworm { height:150px; } }
+
+/* teks pembuat di bagian bawah halaman About */
+.abbot { margin-top:16px; padding:30px 24px 32px; text-align:center; border:1px solid var(--line); border-radius:24px; background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)); }
+.abbot .ab-txt { text-shadow:none; }
+
+
+/* ---------- Footer: satu baris penuh dari kiri ke kanan di paling bawah ---------- */
+footer.site {
+  position:relative; z-index:1;
+  width:100%; margin:48px 0 0;
+  padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));
+  text-align:center;
+  font:500 13px/1.4 "Inter",sans-serif;
+  color:var(--mute);
+  background:rgba(255,255,255,.035);
+  border-top:1px solid var(--line);
+}
+body.about footer.site { margin-top:30px; }
