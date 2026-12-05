@@ -14,7 +14,7 @@ async function pvStart(cv,s0,opt){
   pvStop();
   try{await Promise.all([loadAtlas(),game!=='wormate'?loadTM():null,faceLoad()])}catch(e){return}
   const im0=(await loadAtlas());
-  // opt.raw (dipakai banner About): pakai semua tile ASLI skin tanpa dipadatkan, jadi panjang cacing = panjang asli skin (beda tiap skin)
+  // opt.raw (dipakai banner About): pakai tile ASLI skin tanpa dipadatkan; opt.n = jumlah segmen (tile diulang berurutan kalau segmen > tile)
   const raw=!!(opt&&opt.raw);
   const s=raw?s0:fit(s0);if(!s)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth||520,H=cv.clientHeight||180;
@@ -22,7 +22,7 @@ async function pvStart(cv,s0,opt){
   const cx=cv.getContext('2d');cx.imageSmoothingQuality='medium';
   const vj=H/4,D=2*vj;
   // skin yang dipadatkan (asli > 9 tile) ditampilkan persis sebanyak tile-nya supaya gambarnya utuh sekali, tidak diulang
-  const n=raw?Math.max(1,Math.min(s.b.length,Math.floor((W-D)/(.5*vj))+1)):s.fitted?s.b.length:Math.max(1,Math.min(2*Math.floor(W/vj)-5,100));
+  const n=raw?Math.max(1,Math.min((opt.n>0?Math.round(opt.n):s.b.length),Math.floor((W-1.3*D)/(.5*vj))+1)):s.fitted?s.b.length:Math.max(1,Math.min(2*Math.floor(W/vj)-5,100));
   const headX=W-.5*(W-.5*vj*(n-1));
   const eyes=CF?CF.eyes:true,glow=CF?CF.glow:true;
   const PI=Math.PI,rgb=v=>((v>>16)&255)+','+((v>>8)&255)+','+(v&255);
