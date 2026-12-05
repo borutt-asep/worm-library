@@ -374,7 +374,7 @@ body.about .bar, body.about #main, body.about #sub { display:none; }
     #08080c;
   box-shadow:0 40px 100px -40px #000, 0 0 0 1px rgba(255,255,255,.04) inset;
 }
-.abworm { display:block; width:min(100%,600px); height:200px; margin:26px auto 26px; }
+.abworm { display:block; width:100%; height:200px; margin:26px auto 26px; }
 .abc { padding:6px 24px 34px; }
 .ab-by { margin:0; font:600 12px/1 "Inter",sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#b4b4c2; }
 .ab-name {
