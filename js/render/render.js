@@ -7,7 +7,7 @@ function render(){
 
 // Tombol kategori (pill) di bawah kolom pencarian
 function pills(){
-  const L=game==='timap'?(mode==='skin'?GT:HGT):SKG[game]?SKG[game].L:mode==='skin'?G:HG;
+  const L=game==='timap'?(mode==='skin'?GT:HGT):game==='w25'&&mode==='head'?HG25:SKG[game]?SKG[game].L:mode==='skin'?G:HG;
   const tot=L.reduce((a,g)=>a+g.items.length,0);
   $('pills').innerHTML=
     `<button class="pill ${cur==='all'?'on':''}" data-g="all">Semua<b>${tot}</b></button>`+
