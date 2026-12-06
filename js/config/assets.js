@@ -5,6 +5,8 @@
 const ATLAS ='assets/atlas/wormate-2026-skins.webp';   // Wormate 2026 (registry rev 100700), lossless
 const ATLAS2='assets/atlas/wormate-2026-heads.webp';   // kepala Wormate 2026 (registry rev 100700), lossless
 
+const W25A2='assets/atlas/w2025-heads.webp';        // kepala Wormate 2025 (dari atlas mentah game)
+
 // Timap: atlas kepala (R2T baris, lihat data/timap-heads.js)
 const TMA2='assets/atlas/timap-heads.webp';
 
