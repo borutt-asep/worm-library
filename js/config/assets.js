@@ -3,7 +3,7 @@
 
 // Wormate 2026: skin (COLS/T ada di data/wormate-skins.js) dan kepala (COLS2 di data/wormate-heads.js)
 const ATLAS ='assets/atlas/wormate-2026-skins.webp';   // Wormate 2026 (registry rev 100700), lossless
-const ATLAS2='assets/atlas/wormate-heads.webp';
+const ATLAS2='assets/atlas/wormate-2026-heads.webp';   // kepala Wormate 2026 (registry rev 100700), lossless
 
 // Timap: atlas kepala (R2T baris, lihat data/timap-heads.js)
 const TMA2='assets/atlas/timap-heads.webp';
