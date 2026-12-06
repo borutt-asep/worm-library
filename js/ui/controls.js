@@ -21,7 +21,7 @@ $('cRst').onclick=()=>{
 // --- Navigasi & filter ---
 $('games').onclick=e=>{const b=e.target.closest('.gm');if(b)setGame(b.dataset.gm)};
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('.mode');if(b&&b.dataset.m!==mode)setMode(b.dataset.m)};
-$('pills').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;cur=b.dataset.g;pills();render();scrollTo({top:0})};
+$('pills').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;if(b.dataset.v){setHv(b.dataset.v);return}cur=b.dataset.g;pills();render();scrollTo({top:0})};
 // pencarian ditunda sebentar supaya tidak render ulang di tiap ketukan
 let qT=0;
 $('q').oninput=e=>{term=e.target.value;clearTimeout(qT);qT=setTimeout(render,140)};
