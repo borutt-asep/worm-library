@@ -10,8 +10,9 @@ const loadAtlas2=()=>atlas2P||(atlas2P=loadImg(ATLAS2));
 
 let TA2P=null;                                     // atlas kepala sesuai game aktif
 const W24P={};
+let W24V2P=null;
 let W25P=null;
-const loadA2=()=>game==='timap'?(TA2P||(TA2P=loadImg(TMA2))):game==='w25'?(W25P||(W25P=loadImg(W25A2))):game==='w24'?(W24P[hv]||(W24P[hv]=loadImg(W24A2[hv]))):loadAtlas2();
+const loadA2=()=>game==='timap'?(TA2P||(TA2P=loadImg(TMA2))):game==='w25'?(W25P||(W25P=loadImg(W25A2))):game==='w24'?(W24P[hv]||(W24P[hv]=loadImg(W24A2[hv]))):game==='w24v2'?(W24V2P||(W24V2P=loadImg(W24V2A2))):loadAtlas2();
 
 // Atlas tambahan (Timap / Wormate 2024-2021) sesuai game aktif
 // Atlas yang sangat tinggi (timap-skins-b: 3840x5760 px, ~88 MB saat didekode) melebihi batas tekstur GPU dan bikin
