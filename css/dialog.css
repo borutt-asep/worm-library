@@ -12,14 +12,14 @@ dialog {
   border-radius:24px;
   background:
     radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 60%),
-    linear-gradient(180deg,#12121a,#09090d);
+    linear-gradient(180deg,var(--dlg1),var(--dlg2));
   color:var(--ink);
   padding:24px;
   max-width:min(580px,92vw);
   max-height:90vh;
   width:100%;
   overflow:auto;
-  box-shadow:0 40px 120px -20px #000,0 0 0 1px rgba(255,255,255,.04) inset;
+  box-shadow:0 40px 120px -20px var(--sh),0 0 0 1px rgba(var(--w),.04) inset;
 }
 
 dialog[open] {
@@ -38,7 +38,7 @@ dialog[open]::backdrop {
 @keyframes fade { from { opacity:0; } }
 
 dialog::backdrop {
-  background:rgba(0,0,0,.82);
+  background:var(--back);
 }
 
 dialog h2 { font-size:26px; }
@@ -46,7 +46,7 @@ dialog h2 { font-size:26px; }
 .close {
   float:right;
   border:1px solid var(--line);
-  background:rgba(255,255,255,.05);
+  background:rgba(var(--w),.05);
   color:var(--ink);
   border-radius:99px;
   padding:6px 14px;
@@ -56,7 +56,7 @@ dialog h2 { font-size:26px; }
 }
 
 .close:hover {
-  background:rgba(255,255,255,.12);
+  background:rgba(var(--w),.12);
   border-color:var(--line2);
   transform:scale(1.05);
 }
@@ -81,7 +81,7 @@ details summary.meta:hover { color:var(--ink); }
   margin:14px 0;
   border-radius:12px;
   border:1px solid var(--line);
-  background:repeating-conic-gradient(#ffffff12 0 25%,#0000 0 50%) 0 0/16px 16px;
+  background:repeating-conic-gradient(rgba(var(--w),.08) 0 25%,#0000 0 50%) 0 0/16px 16px;
   animation:rise .6s var(--ease) both;
 }
 
@@ -98,8 +98,8 @@ textarea.js {
   width:100%;
   height:160px;
   font:11px/1.5 ui-monospace,"SF Mono",Consolas,monospace;
-  background:#050507;
-  color:#b8b8c6;
+  background:var(--code);
+  color:var(--codeink);
   border:1px solid var(--line);
   border-radius:12px;
   padding:10px;
@@ -115,10 +115,10 @@ textarea.js:focus { border-color:color-mix(in srgb,var(--acc) 60%,transparent); 
   left:50%;
   bottom:calc(24px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,24px) scale(.95);
-  background:rgba(24,24,34,.9);
+  background:var(--toastbg);
   color:var(--ink);
   border:1px solid var(--line2);
-  box-shadow:0 20px 50px -10px #000;
+  box-shadow:0 20px 50px -10px var(--sh);
   padding:11px 20px;
   border-radius:99px;
   opacity:0;
@@ -140,6 +140,6 @@ textarea.js:focus { border-color:color-mix(in srgb,var(--acc) 60%,transparent); 
 .pvc {
   display:block; width:100%; height:180px; margin:14px 0;
   border-radius:12px; border:1px solid var(--line);
-  background:radial-gradient(120% 120% at 50% 30%,#1b1b26,#0b0b11);
+  background:radial-gradient(120% 120% at 50% 30%,var(--pv1),var(--pv2));
 }
 #pvT[hidden], #pvS[hidden] { display:none; }
