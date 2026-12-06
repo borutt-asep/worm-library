@@ -181,7 +181,7 @@ const price=s=>s.t==='Beli'
 const segN=(s,n)=>s.fitted?s.b.length:Array.isArray(s.b[0])?Math.max(n,s.b.length):n;
 
 // Posisi tile kepala di atlas kepala (background-position, dalam %)
-const hpos=s=>`${(s.x%COLS2)*100/(COLS2-1)}% ${Math.floor(s.x/COLS2)*100/((game==='timap'?R2T:R2)-1)}%`;
+const hpos=s=>`${(s.x%COLS2)*100/(COLS2-1)}% ${Math.floor(s.x/COLS2)*100/((game==='timap'?R2T:game==='w25'?R2_25:R2)-1)}%`;
 
 // Urutan item kepala: yang punya harga dulu, lalu id
 const hsort=(a,b)=>((a.p==null)-(b.p==null))||((a.p||0)-(b.p||0))||(a.id-b.id);
