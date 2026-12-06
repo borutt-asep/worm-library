@@ -27,7 +27,7 @@ const TILE_CONFIG={
   //   0  = tanpa potong, tile persis seperti di atlas (garis oranye/hijau dari tile tetangga akan terlihat)
   //   12 = bawaan, membuang seluruh sisa warna tetangga
   //   makin besar = potong makin ke tengah (maks. 24). Hanya tile warna polos; tile bercorak tidak pernah dipotong.
-  crop:1
+  crop:0.5
 };
 
 // KONFIGURASI MATA + MULUT cacing di kartu & Preview skin (diambil dari atlas kepala game).
