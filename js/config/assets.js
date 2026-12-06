@@ -1,8 +1,8 @@
 // Lokasi file atlas (sprite sheet) dan metadata grid-nya.
 // Semua gambar sekarang file .webp asli di assets/atlas/ (bukan base64 di dalam kode).
 
-// Wormate: skin (COLS/T ada di data/wormate-skins.js) dan kepala (COLS2 di data/wormate-heads.js)
-const ATLAS ='assets/atlas/wormate-skins.webp';
+// Wormate 2026: skin (COLS/T ada di data/wormate-skins.js) dan kepala (COLS2 di data/wormate-heads.js)
+const ATLAS ='assets/atlas/wormate-2026-skins.webp';   // Wormate 2026 (registry rev 100700), lossless
 const ATLAS2='assets/atlas/wormate-heads.webp';
 
 // Timap: atlas kepala (R2T baris, lihat data/timap-heads.js)
