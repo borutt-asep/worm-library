@@ -7,6 +7,7 @@ const ATLAS2='assets/atlas/wormate-2026-heads.webp';   // kepala Wormate 2026 (r
 
 const W25A2='assets/atlas/w2025-heads.webp';        // kepala Wormate 2025 (dari atlas mentah game)
 
+const W24V2A2='assets/atlas/w2024v2-heads.webp';   // kepala Wormate 2024 v2 (registry rev 100500)
 const W24A2={v1:'assets/atlas/w2024-heads-v1.webp',v2:'assets/atlas/w2024-heads-v2.webp'};   // kepala Wormate 2024, versi 1 dan 2
 
 // Timap: atlas kepala (R2T baris, lihat data/timap-heads.js)
