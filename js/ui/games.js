@@ -5,9 +5,9 @@ function modeText(m){
   if(game==='wormate'){
     return{
       sub:m==='skin'
-        ?`${total} skin dalam ${G.length} kategori, dari Simple sampai Season of Love. Klik skin untuk simpan sebagai JSON.`
+        ?`${total} skin Wormate 2026 dalam ${G.length} kategori (registry revisi 100700), dari ${G[0].name} sampai ${G[G.length-1].name}. Klik skin untuk simpan sebagai JSON.`
         :`${htotal} item kepala: mata, mulut, kacamata, dan topi. Klik item untuk melihat lebih besar, lihat kode JSON, dan download.`,
-      ph:m==='skin'?'Cari skin (nama negara, ID)\u2026':'Cari item kepala (ID, mata, topi\u2026)'
+      ph:m==='skin'?'Cari skin Wormate 2026 (nama negara, ID)\u2026':'Cari item kepala (ID, mata, topi\u2026)'
     };
   }
   const tt=GT.reduce((a,g)=>a+g.items.length,0),ht=HGT.reduce((a,g)=>a+g.items.length,0);
