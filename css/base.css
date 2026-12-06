@@ -28,11 +28,11 @@ body {
 /* scrollbar tipis */
 * {
   scrollbar-width:thin;
-  scrollbar-color:#2a2a38 transparent;
+  scrollbar-color:var(--sb) transparent;
 }
 ::-webkit-scrollbar { width:10px; height:8px; }
-::-webkit-scrollbar-thumb { background:#2a2a38; border-radius:99px; border:2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background:#3a3a4e; }
+::-webkit-scrollbar-thumb { background:var(--sb); border-radius:99px; border:2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background:var(--sbh); }
 
 /* ---------- Latar: statis (tanpa blur/animasi supaya ringan) ---------- */
 .aurora {
@@ -41,9 +41,9 @@ body {
   z-index:-1;
   pointer-events:none;
   background:
-    radial-gradient(60vmax 45vmax at 8% -8%,rgba(255,79,139,.20),transparent 70%),
-    radial-gradient(55vmax 45vmax at 95% 6%,rgba(139,92,246,.20),transparent 70%),
-    radial-gradient(50vmax 40vmax at 50% 112%,rgba(37,99,235,.12),transparent 70%),
+    radial-gradient(60vmax 45vmax at 8% -8%,rgba(255,79,139,var(--au1)),transparent 70%),
+    radial-gradient(55vmax 45vmax at 95% 6%,rgba(139,92,246,var(--au2)),transparent 70%),
+    radial-gradient(50vmax 40vmax at 50% 112%,rgba(37,99,235,var(--au3)),transparent 70%),
     var(--bg);
 }
 
@@ -54,8 +54,8 @@ body {
   position:absolute;
   inset:0;
   background-image:
-    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    linear-gradient(rgba(var(--w),.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(var(--w),.03) 1px,transparent 1px);
   background-size:56px 56px;
   -webkit-mask-image:radial-gradient(80% 60% at 50% 0%,#000 0%,transparent 75%);
   mask-image:radial-gradient(80% 60% at 50% 0%,#000 0%,transparent 75%);
@@ -100,7 +100,7 @@ header {
   padding:8px 14px;
   border:1px solid var(--line);
   border-radius:99px;
-  background:rgba(255,255,255,.03);
+  background:rgba(var(--w),.03);
   margin-bottom:18px;
   animation:rise .8s var(--ease) both;
 }
@@ -172,7 +172,7 @@ h2 small {
   padding:4px 10px;
   border:1px solid var(--line);
   border-radius:99px;
-  background:rgba(255,255,255,.03);
+  background:rgba(var(--w),.03);
   letter-spacing:.02em;
 }
 
