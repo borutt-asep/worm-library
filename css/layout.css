@@ -418,22 +418,8 @@ footer.site {
 }
 body.about footer.site { margin-top:30px; }
 
-/* ---------- Tombol ganti tema (Ungu / Putih) ---------- */
-.themesw {
-  display:inline-flex; gap:3px; padding:3px;
-  border:1px solid var(--line); border-radius:99px;
-  background:rgba(var(--w),.04);
-}
-.themesw button {
-  display:inline-flex; align-items:center; gap:6px;
-  font:600 13px/1 "Inter",sans-serif;
-  color:var(--mute);
-  padding:8px 14px; border:0; border-radius:99px; background:transparent; cursor:pointer;
-  transition:background .25s,color .25s,transform .25s var(--ease);
-}
-.themesw button:hover { color:var(--ink); }
-.themesw button:active { transform:scale(.96); }
-.themesw button.on { background:var(--grad); color:var(--accink); }
-.themesw button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
-.themesw i { font-style:normal; font-size:14px; line-height:1; }
+/* ---------- Tombol ganti tema (satu tombol: Ungu <-> Putih) ---------- */
+#themeBtn { padding:10px 12px; }
+#themeBtn span { font-size:16px; opacity:1; }
+#themeBtn:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
 .hnav { flex-wrap:wrap; align-items:center; }
