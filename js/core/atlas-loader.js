@@ -9,7 +9,8 @@ let atlas2P=null;                                  // atlas kepala Wormate
 const loadAtlas2=()=>atlas2P||(atlas2P=loadImg(ATLAS2));
 
 let TA2P=null;                                     // atlas kepala sesuai game aktif
-const loadA2=()=>game==='timap'?(TA2P||(TA2P=loadImg(TMA2))):loadAtlas2();
+let W25P=null;
+const loadA2=()=>game==='timap'?(TA2P||(TA2P=loadImg(TMA2))):game==='w25'?(W25P||(W25P=loadImg(W25A2))):loadAtlas2();
 
 // Atlas tambahan (Timap / Wormate 2024-2021) sesuai game aktif
 // Atlas yang sangat tinggi (timap-skins-b: 3840x5760 px, ~88 MB saat didekode) melebihi batas tekstur GPU dan bikin
