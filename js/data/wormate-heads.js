@@ -1,4 +1,4 @@
-// Data item kepala Wormate (mata, mulut, kacamata, topi): atlas COLS2 kolom, tile 128 px.
+// Data item kepala Wormate 2026 (registry rev 100700): atlas COLS2 kolom, tile 128 px.
 const COLS2=16;
 // HG = kategori kepala; x = indeks tile di atlas kepala
 const HG=[
