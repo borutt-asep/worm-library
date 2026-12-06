@@ -7,7 +7,7 @@ function render(){
 
 // Tombol kategori (pill) di bawah kolom pencarian
 function pills(){
-  const L=game==='timap'?(mode==='skin'?GT:HGT):game==='w25'&&mode==='head'?HG25:game==='w24'&&mode==='head'?H24[hv].HG:SKG[game]?SKG[game].L:mode==='skin'?G:HG;
+  const L=game==='timap'?(mode==='skin'?GT:HGT):game==='w25'&&mode==='head'?HG25:game==='w24'&&mode==='head'?H24[hv].HG:game==='w24v2'&&mode==='head'?HG24V2:SKG[game]?SKG[game].L:mode==='skin'?G:HG;
   const tot=L.reduce((a,g)=>a+g.items.length,0);
   const vsw=game==='w24'&&mode==='head'?`<span class="vsw"><button class="pill vbtn ${hv==='v1'?'on':''}" data-v="v1">V1</button><button class="pill vbtn ${hv==='v2'?'on':''}" data-v="v2">V2</button></span>`:'';
   $('pills').innerHTML=vsw+
