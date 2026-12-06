@@ -11,6 +11,7 @@ function modeText(m){
     };
   }
   if(game==='w25'&&m==='head'){const h25=HG25.reduce((a,g)=>a+g.items.length,0);return{sub:`${h25} item kepala Wormate 2025: mata, mulut, kacamata, dan topi (registry revisi 100602). Klik item untuk melihat lebih besar, lihat kode JSON, dan download.`,ph:'Cari item kepala 2025 (ID, topi\u2026)'}}
+  if(game==='w24v2'&&m==='head'){const n=HG24V2.reduce((a,g)=>a+g.items.length,0);return{sub:`${n} item kepala Wormate 2024 v2: mata, mulut, kacamata, dan topi (registry revisi 100500). Klik item untuk melihat lebih besar, lihat kode JSON, dan download.`,ph:'Cari item kepala 2024 v2 (ID, topi\u2026)'}}
   if(game==='w24'&&m==='head'){const h=H24[hv];return{sub:`${h.HG.reduce((a,g)=>a+g.items.length,0)} item kepala Wormate 2024 versi ${hv.toUpperCase()}: mata, mulut, kacamata, dan topi (registry revisi ${h.rev}). Pilih V1 atau V2 di bawah. Klik item untuk melihat lebih besar, lihat kode JSON, dan download.`,ph:'Cari item kepala 2024 '+hv.toUpperCase()+' (ID, topi\u2026)'}}
   const tt=GT.reduce((a,g)=>a+g.items.length,0),ht=HGT.reduce((a,g)=>a+g.items.length,0);
   return{
@@ -26,7 +27,7 @@ function modeText(m){
 }
 
 function setMode(m){
-  if(SKG[game]&&game!=='w25'&&game!=='w24')m='skin';   // game Wormate 2024/2022/2021 hanya punya skin (Wormate 2025 punya Kepala juga)
+  if(SKG[game]&&game!=='w25'&&game!=='w24'&&game!=='w24v2')m='skin';   // game Wormate 2024/2022/2021 hanya punya skin (Wormate 2025 punya Kepala juga)
   mode=m;cur='all';term='';$('q').value='';
   document.body.classList.toggle('head',m==='head');
   document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
@@ -38,9 +39,9 @@ function setGame(gm){
   if(gm===game)return;
   game=gm;
   document.body.classList.toggle('timap',gm==='timap');
-  document.body.classList.toggle('w24',!!SKG[gm]&&gm!=='w25'&&gm!=='w24');
+  document.body.classList.toggle('w24',!!SKG[gm]&&gm!=='w25'&&gm!=='w24'&&gm!=='w24v2');
   document.querySelectorAll('.gm').forEach(b=>b.classList.toggle('on',b.dataset.gm===gm));
-  document.documentElement.style.setProperty('--b',cssUrl(gm==='timap'?TMA2:gm==='w25'?W25A2:gm==='w24'?W24A2[hv]:ATLAS2));   // atlas kepala untuk .himg
+  document.documentElement.style.setProperty('--b',cssUrl(gm==='timap'?TMA2:gm==='w25'?W25A2:gm==='w24'?W24A2[hv]:gm==='w24v2'?W24V2A2:ATLAS2));   // atlas kepala untuk .himg
   setMode('skin');
 }
 
