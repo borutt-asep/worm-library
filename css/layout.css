@@ -423,3 +423,7 @@ body.about footer.site { margin-top:30px; }
 #themeBtn span { font-size:16px; opacity:1; }
 #themeBtn:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
 .hnav { flex-wrap:wrap; align-items:center; }
+
+/* Tombol versi kepala Wormate 2024 (V1 / V2) */
+.vsw{display:inline-flex;gap:6px;margin-right:8px;padding-right:10px;border-right:1px solid var(--line,rgba(255,255,255,.14))}
+.vsw .vbtn{min-width:46px;justify-content:center;font-weight:700}
