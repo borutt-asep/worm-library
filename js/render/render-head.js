@@ -2,7 +2,7 @@
 
 // Kelompokkan varian warna: item dengan vn>1 dipetakan ke satu "set" (s.set). Hanya untuk data Wormate (HG).
 (function groupHeadVariants(){
-  for(const g of [...HG,...HG25,...H24.v1.HG,...H24.v2.HG,...HG24V2,...HG24V3]){
+  for(const g of [...HG,...HG25,...H24.v1.HG,...H24.v2.HG,...HG24V2,...HG24V3,...HG23]){
     let k=0,key=null;
     for(const s of g.items){
       if(s.vn>1){if(s.vi===1)key=g.id+'-'+(++k);s.set=key}
