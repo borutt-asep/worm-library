@@ -2,7 +2,7 @@
 
 // Kelompokkan varian warna: item dengan vn>1 dipetakan ke satu "set" (s.set). Hanya untuk data Wormate (HG).
 (function groupHeadVariants(){
-  for(const g of [...HG,...HG25,...H24.v1.HG,...H24.v2.HG,...HG24V2,...HG24V3,...HG23]){
+  for(const g of [...HG,...HG25,...H24.v1.HG,...H24.v2.HG,...HG24V2,...HG24V3,...HG23,...Object.values(HX).flatMap(x=>x.HG)]){
     let k=0,key=null;
     for(const s of g.items){
       if(s.vn>1){if(s.vi===1)key=g.id+'-'+(++k);s.set=key}
@@ -41,5 +41,5 @@ function renderHead(){
     if(ev.length)out+=sub('Event',ev.length+' item')+`<div class="grid hg">${ev.map(s=>hcell(g,s,0)).join('')}</div>`;
     out+=`</section>`;
   }
-  $('main').innerHTML=out||'<p class="empty">Tidak ada item yang cocok.</p>';
+  $('main').innerHTML=out||(HX[game]&&HX[game].none?'<p class="empty">Versi ini tidak memiliki kepala.</p>':'<p class="empty">Tidak ada item yang cocok.</p>');
 }
