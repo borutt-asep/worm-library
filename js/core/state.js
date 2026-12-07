@@ -11,8 +11,8 @@ let TMP=[];                                   // promise loading tiap atlas
 
 // Data sesuai game aktif
 const LST=()=>game==='timap'?GT:SKG[game]?SKG[game].L:G;           // daftar skin
-const HGL=()=>game==='timap'?HGT:game==='w25'?HG25:game==='w24'?H24[hv].HG:game==='w24v2'?HG24V2:game==='w24v3'?HG24V3:game==='w23'?HG23:HG;                               // daftar item kepala
-const HRL=()=>game==='timap'?HREGT:game==='w25'?HREG25:game==='w24'?H24[hv].REG:game==='w24v2'?HREG24V2:game==='w24v3'?HREG24V3:game==='w23'?HREG23:HREG;                           // registry geometri kepala
+const HGL=()=>HX[game]?HX[game].HG:game==='timap'?HGT:game==='w25'?HG25:game==='w24'?H24[hv].HG:game==='w24v2'?HG24V2:game==='w24v3'?HG24V3:game==='w23'?HG23:HG;                               // daftar item kepala
+const HRL=()=>HX[game]?HX[game].REG:game==='timap'?HREGT:game==='w25'?HREG25:game==='w24'?H24[hv].REG:game==='w24v2'?HREG24V2:game==='w24v3'?HREG24V3:game==='w23'?HREG23:HREG;                           // registry geometri kepala
 
 // Total & jumlah baris atlas kepala Wormate
 const total=G.reduce((a,g)=>a+g.items.length,0);
