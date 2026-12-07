@@ -248,12 +248,13 @@
         c.shadowColor=g;c.shadowBlur=14*dpr;
         c.drawImage(t,-vj*dpr,-vj*dpr,D*dpr,D*dpr);
         c.shadowBlur=0;
-        if(u===0&&L.eyes){
+        if(u===0&&L.eyes&&!(typeof drawFace==='function'&&FACE&&FACE.img)){   // cadangan (atlas kepala belum siap): mata buatan
           const e=vj*dpr;
           [-1,1].forEach(sg=>{c.beginPath();c.arc(e*.36,sg*e*.38,e*.27,0,PI*2);c.fillStyle='#fff';c.fill();
             c.beginPath();c.arc(e*.44,sg*e*.38,e*.13,0,PI*2);c.fillStyle='#111';c.fill()});
         }
         c.restore();
+        if(u===0&&L.eyes&&typeof drawFace==='function')drawFace(c,X[u],Y[u],D*dpr,A[u]);   // mata + mulut asli game, sama seperti preview library
       }
     }
     L.pvraf=requestAnimationFrame(pvFrame);
@@ -382,6 +383,7 @@
       $('labN').innerHTML=Array.from({length:9},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
       $('labN').value=L.n;$('labHeadR').checked=L.headRight;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
     }
+    if(typeof faceLoad==='function')faceLoad();
     requestAnimationFrame(()=>{drawEditor();L.pvLast=0;cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
   };
   window.labStop=function(){cancelAnimationFrame(L.pvraf);L.pvraf=0};
