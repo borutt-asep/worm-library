@@ -148,7 +148,7 @@
       <div class="lbf">Latar tile (untuk gambar transparan)
         <span style="display:flex;gap:8px;align-items:center"><label class="lbck"><input id="labBgOn" type="checkbox"> Pakai</label><input id="labBg" type="color" value="#ffffff" disabled></span>
       </div>
-      <label class="lbck"><input id="labHeadR" type="checkbox"> Kepala di sisi kanan gambar</label>
+      <label class="lbck"><input id="labHeadR" type="checkbox" checked> Kepala di sisi kanan gambar</label>
     </div>
     <p class="lbhint"><b>Tips:</b> seret gambar untuk menggeser, scroll atau cubit untuk zoom, Ctrl+V untuk menempel gambar. Lingkaran putus-putus menunjukkan tiap tile; yang merah muda adalah tile terpilih.</p>
   </div>
@@ -171,6 +171,8 @@
     <p class="lbinfo" id="labInfo">Belum ada gambar.</p>
     <div class="lbrow" style="margin-top:12px">
       <label class="lbck"><input id="labEyes" type="checkbox" checked> Mata di preview</label>
+      <button class="lbb" id="labAnim" type="button">&#9208; Stop animasi</button>
+      <label class="lbf">Panjang preview<select id="labPvLen"><option value="p">Pas gambar (utuh)</option><option value="l">Panjang (diulang)</option></select></label>
       <label class="lbf">Susunan tile di file<select id="labLay"><option value="h">Horizontal</option><option value="v">Vertikal</option></select></label>
       <label class="lbf">Urutan tile di file<select id="labTail"><option value="h">Kepala dulu</option><option value="t">Ekor dulu</option></select></label>
     </div>
