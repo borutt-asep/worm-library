@@ -6,7 +6,7 @@
 // Game awal = Wormate; kalau dikunci (LOCK_CONFIG di config.js), game pertama yang tidak terkunci.
 
 (function(){
-  const home=$('navHome'),about=$('navAbout'),cv=$('abWorm');
+  const home=$('navHome'),about=$('navAbout'),labBtn=$('navLab'),cv=$('abWorm');
   const isAbout=()=>document.body.classList.contains('about');
 
   // skin untuk cacing di About: Abstraction, Space, dan Patterned dari Wormate (tile banyak, gambarnya ramai)
@@ -23,8 +23,22 @@
   const showWorm=()=>{if(POOL.length){const s=POOL[pi%POOL.length];pvStart(cv,s,{raw:true,n:lenOf(s)})}};
   const nextWorm=()=>{pi++;showWorm()};
 
+  const isLab=()=>document.body.classList.contains('lab');
+  function leaveLab(){
+    if(!isLab())return;
+    document.body.classList.remove('lab');labBtn.classList.remove('on');labStop();
+  }
+  function showLab(){
+    if($('dlg').open)$('dlg').close();
+    leaveAbout();
+    document.body.classList.add('lab');
+    labBtn.classList.add('on');home.classList.remove('on');about.classList.remove('on');
+    scrollTo({top:0});labInit();
+  }
+
   function showAbout(){
     if($('dlg').open)$('dlg').close();
+    leaveLab();
     document.body.classList.add('about');
     about.classList.add('on');home.classList.remove('on');
     scrollTo({top:0});
@@ -39,7 +53,7 @@
 
   function goHome(){
     if($('dlg').open)$('dlg').close();
-    leaveAbout();
+    leaveAbout();leaveLab();home.classList.add('on');
     const btns=[...document.querySelectorAll('#games .gm')],free=btns.filter(b=>!b.classList.contains('locked'));
     const start=(free.find(b=>b.dataset.gm==='wormate')||free[0]||{dataset:{gm:game}}).dataset.gm;
     if(start!==game)setGame(start);   // setGame juga mengatur ulang ke mode Skin
@@ -49,7 +63,9 @@
 
   home.onclick=goHome;
   about.onclick=()=>{if(!isAbout())showAbout()};
+  labBtn.onclick=()=>{if(!isLab())showLab()};
+  $('labBack').onclick=goHome;
   $('abBack').onclick=goHome;
   // pilih game dari menu saat di tab About -> kembali ke daftar skin game itu
-  $('games').addEventListener('click',e=>{if(e.target.closest('.gm')&&!e.target.closest('.gm').classList.contains('locked'))leaveAbout()});
+  $('games').addEventListener('click',e=>{if(e.target.closest('.gm')&&!e.target.closest('.gm').classList.contains('locked')){leaveAbout();if(isLab()){leaveLab();home.classList.add('on')}}});
 })();
