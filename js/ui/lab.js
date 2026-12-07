@@ -1,0 +1,299 @@
+// Skin Lab: pembuat skin. Gambar -> N tile bulat yang saling tumpang tindih (75%, sama seperti cacing di game) -> JSON skin.
+//
+//  Cara kerja
+//   - Bingkai editor berbanding (N+3):4. Tile ke-i adalah kotak (tinggi bingkai) yang digeser 1/4 lebarnya per tile,
+//     jadi N tile menutup bingkai persis dan gambarnya tersambung antar segmen cacing.
+//   - Tiap tile dipotong bulat dan disimpan 128x128 px (sama dengan tile hasil export library).
+//   - JSON: {len, glow:[warna glow (angka RGB)], file:"data:image/png;base64,..."}, urutan tile: kepala dulu
+//     (bisa diubah di panel: kepala di sisi kanan gambar, atau urutan file ekor dulu).
+// Fungsi publik: labInit() dan labStop() (dipanggil dari js/ui/nav.js saat tab Skin Lab dibuka / ditutup).
+
+(function(){
+  const PAL=['#ff8ef5','#ffffff','#0049c0','#77b9e7','#18d2f2','#71e7d9','#e77279','#e7876f','#ff6944','#e7cb80','#26c6da','#fedeb5','#83c13b','#000000','#fc714a','#606060','#3196f0','#feec64','#f44336','#7042ba','#fca637','#31a79b','#22a8f5','#58c4f5','#ec4243','#8760c7'];
+  const L={img:null,fname:'',n:4,sc:1,rot:0,fx:1,fy:1,ox:0,oy:0,
+           shape:'circle',bg:'',headRight:false,tailFirst:false,layout:'h',eyes:true,
+           glow:[],auto:true,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
+
+  const $c=()=>$('labCv');
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+  /* ---------- geometri bingkai (satuan: piksel CSS kanvas) ---------- */
+  function frame(cw,ch){
+    const pad=14,asp=(L.n+3)/4;
+    const h=Math.min(ch-2*pad,(cw-2*pad)/asp),w=h*asp;
+    return{x:(cw-w)/2,y:(ch-h)/2,w,h,S:h};
+  }
+
+  /* ---------- transformasi gambar ---------- */
+  // sc = tinggi gambar (piksel gambar -> satuan S). Offset ox/oy dalam satuan S dari pusat bingkai.
+  function autoFit(){
+    if(!L.img)return;
+    const asp=(L.n+3)/4,t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+    const bw=asp*c+s,bh=asp*s+c;   // bingkai dilihat dari sumbu gambar yang diputar
+    L.sc=Math.max(bw/L.img.naturalWidth,bh/L.img.naturalHeight);L.ox=L.oy=0;
+  }
+  function resetAll(){L.rot=0;L.fx=L.fy=1;$('labRot').value=0;autoFit();change()}
+  function applyTf(c,cx,cy,u){
+    c.translate(cx+L.ox*u,cy+L.oy*u);c.rotate(L.rot*Math.PI/180);c.scale(L.fx*L.sc*u,L.fy*L.sc*u);
+  }
+
+  /* ---------- gambar editor ---------- */
+  function checker(c,f){
+    const k=12;c.save();c.beginPath();c.rect(f.x,f.y,f.w,f.h);c.clip();
+    for(let y=0;y*k<f.h;y++)for(let x=0;x*k<f.w;x++){c.fillStyle=(x+y)%2?'#2b2b34':'#23232b';c.fillRect(f.x+x*k,f.y+y*k,k,k)}
+    c.restore();
+  }
+  function drawEditor(){
+    const cv=$c();if(!cv)return;
+    const dpr=Math.min(2,window.devicePixelRatio||1),cw=cv.clientWidth,ch=cv.clientHeight;
+    if(!cw)return;
+    if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
+    const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='high';
+    c.fillStyle='#14141a';c.fillRect(0,0,cw,ch);
+    const f=frame(cw,ch),cx=f.x+f.w/2,cy=f.y+f.h/2;
+    checker(c,f);
+    if(L.img){
+      c.save();c.globalAlpha=.32;applyTf(c,cx,cy,f.S);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();   // gambar penuh, redup
+      c.save();c.beginPath();c.rect(f.x,f.y,f.w,f.h);c.clip();
+      applyTf(c,cx,cy,f.S);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();                              // bagian di dalam bingkai
+    }else{
+      c.fillStyle='rgba(255,255,255,.55)';c.font='600 15px Inter,sans-serif';c.textAlign='center';
+      c.fillText('Seret gambar ke sini, tempel (Ctrl+V), atau klik Upload',cw/2,ch/2-6);
+      c.font='400 12.5px Inter,sans-serif';c.fillStyle='rgba(255,255,255,.4)';c.fillText('Gambar panjang (mis. lebar 4x tinggi) cocok untuk skin banyak tile',cw/2,ch/2+16);
+    }
+    // bingkai
+    c.lineWidth=1.5;c.strokeStyle='rgba(255,255,255,.85)';c.strokeRect(f.x+.5,f.y+.5,f.w-1,f.h-1);
+    // lingkaran tile
+    for(let i=0;i<L.n;i++){
+      const x=f.x+f.S/2+i*f.S/4,sel=i===L.sel;
+      c.beginPath();c.arc(x,cy,f.S/2-.5,0,Math.PI*2);
+      c.lineWidth=sel?2.2:1;c.strokeStyle=sel?'#ff4f8b':(i%2?'rgba(255,255,255,.42)':'rgba(139,92,246,.75)');
+      c.setLineDash(sel?[]:[5,4]);c.stroke();c.setLineDash([]);
+    }
+    // label kepala
+    const hx=L.headRight?f.x+f.w-8:f.x+8;
+    c.font='700 11px Inter,sans-serif';c.textAlign=L.headRight?'right':'left';
+    c.fillStyle='rgba(0,0,0,.6)';c.fillText('KEPALA',hx+1,f.y+f.h-9);c.fillStyle='#fff';c.fillText('KEPALA',hx,f.y+f.h-10);
+  }
+
+  /* ---------- bangun tile ---------- */
+  function buildTiles(){
+    if(!L.img){L.tiles=[];return}
+    const n=L.n,sw=32*(n+3),strip=document.createElement('canvas');strip.width=sw;strip.height=128;
+    const c=strip.getContext('2d');c.imageSmoothingQuality='high';
+    c.save();applyTf(c,sw/2,64,128);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();
+    L.tiles=[];
+    for(let i=0;i<n;i++){
+      const t=document.createElement('canvas');t.width=t.height=128;
+      const tc=t.getContext('2d');tc.imageSmoothingQuality='high';
+      tc.save();tc.beginPath();
+      if(L.shape==='circle')tc.arc(64,64,64,0,Math.PI*2);else tc.rect(0,0,128,128);
+      tc.clip();
+      if(L.bg){tc.fillStyle=L.bg;tc.fillRect(0,0,128,128)}
+      tc.drawImage(strip,i*32,0,128,128,0,0,128,128);
+      tc.restore();
+      L.tiles.push(t);
+    }
+    if(L.auto)autoGlow();
+  }
+  // warna glow otomatis: rata-rata warna tile, dibuat lebih hidup
+  function autoGlow(){
+    const g=[];
+    L.tiles.forEach(t=>{
+      const s=document.createElement('canvas');s.width=s.height=16;const x=s.getContext('2d');x.drawImage(t,0,0,16,16);
+      const d=x.getImageData(0,0,16,16).data;let r=0,gg=0,b=0,a=0;
+      for(let i=0;i<d.length;i+=4){const w=d[i+3]/255;r+=d[i]*w;gg+=d[i+1]*w;b+=d[i+2]*w;a+=w}
+      g.push(a?vivid(r/a,gg/a,b/a):'#ffffff');
+    });
+    L.glow=g;syncGlowUI();
+  }
+  function vivid(r,g,b){
+    r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
+    if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
+      h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}
+    s=Math.min(1,s*1.25+.1);l=clamp(l,.45,.62);
+    const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+    const hx=v=>Math.round(v*255).toString(16).padStart(2,'0');
+    return'#'+hx(f(h+1/3))+hx(f(h))+hx(f(h-1/3));
+  }
+
+  /* ---------- UI: tile, glow, hasil ---------- */
+  function orderIdx(){   // indeks tile (posisi di gambar) mulai dari kepala
+    const a=[...Array(L.n).keys()];return L.headRight?a.reverse():a;
+  }
+  function syncGlowUI(){
+    const box=$('labGlow');
+    while(L.glow.length<L.n)L.glow.push(PAL[L.glow.length%PAL.length]);
+    L.glow.length=L.n;
+    if(box.childElementCount!==L.n){
+      box.innerHTML='';
+      for(let i=0;i<L.n;i++){
+        const w=document.createElement('label');w.className='lbchip';w.dataset.i=i;
+        w.innerHTML='<span class="lbt"></span><input type="color" aria-label="Warna glow tile '+(i+1)+'"><b></b>';
+        w.querySelector('input').oninput=e=>{L.glow[i]=e.target.value;L.auto=false;$('labAuto').checked=false;L.sel=i;paintGlow();refreshOut()};
+        w.onclick=()=>{L.sel=i;paintGlow();drawEditor()};
+        box.appendChild(w);
+      }
+    }
+    paintGlow();
+  }
+  function paintGlow(){
+    const hd=orderIdx()[0];
+    [...$('labGlow').children].forEach((w,i)=>{
+      w.classList.toggle('on',i===L.sel);
+      w.querySelector('input').value=L.glow[i];
+      w.querySelector('.lbt').style.background=L.glow[i];
+      w.querySelector('b').textContent=i===hd?'Kepala':'Tile '+(i+1);
+    });
+  }
+  function thumbs(){
+    const box=$('labTiles');box.innerHTML='';
+    L.tiles.forEach((t,i)=>{const im=document.createElement('canvas');im.width=im.height=128;im.getContext('2d').drawImage(t,0,0);im.className='lbth'+(i===L.sel?' on':'');im.title='Tile '+(i+1);im.onclick=()=>{L.sel=i;paintGlow();thumbs();drawEditor()};box.appendChild(im)});
+  }
+  const ints=()=>orderIdx().map(i=>parseInt(L.glow[i].slice(1),16));
+  function exportTiles(){let a=orderIdx().map(i=>L.tiles[i]);if(L.tailFirst)a=a.reverse();return a}
+  function exportGlow(){let a=ints();if(L.tailFirst)a=a.reverse();return a}
+  function buildJson(){
+    const a=exportTiles(),n=a.length,h=L.layout==='h',cv=document.createElement('canvas');
+    cv.width=h?128*n:128;cv.height=h?128:128*n;const c=cv.getContext('2d');
+    a.forEach((t,i)=>c.drawImage(t,h?i*128:0,h?0:i*128));
+    return JSON.stringify({len:n,glow:exportGlow(),file:cv.toDataURL('image/png')});
+  }
+  function refreshOut(){
+    const has=!!L.tiles.length;
+    ['labDl','labCp','labPng'].forEach(id=>$(id).disabled=!has);
+    $('labInfo').textContent=has?L.n+' tile, '+(L.n===1?'1 segmen':'ukuran bingkai '+(L.n+3)+':4')+', tile 128x128 px'+(L.shape==='circle'?' (bulat)':' (persegi)'):'Belum ada gambar.';
+  }
+  function change(){
+    L.dirty=true;
+    cancelAnimationFrame(L.raf);
+    L.raf=requestAnimationFrame(()=>{
+      if(L.dirty){L.dirty=false;buildTiles();syncGlowUI();thumbs();refreshOut()}
+      drawEditor();
+    });
+    drawEditor();
+  }
+
+  /* ---------- preview cacing (gerak sama seperti preview skin library) ---------- */
+  function pvFrame(){
+    const cv=$('labPv');if(!cv||!cv.isConnected||!document.body.classList.contains('lab')){L.pvraf=0;return}
+    const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth||520,H=cv.clientHeight||150;
+    if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='medium';
+    if(L.tiles.length&&L.tiles.length===L.n&&L.glow.length===L.n){
+      const idx=orderIdx(),vj=H/4,D=2*vj,m=Math.max(2,Math.min(30,Math.floor((W-1.3*D)/(.5*vj))+1)),headX=W-.5*(W-.5*vj*(m-1)),f=Date.now()/200,PI=Math.PI;
+      const X=[],Y=[],A=[];let pb=Math.cos(-1/12*PI-f)*(1-Math.pow(16,1/12)),ub=-1;
+      for(let u=0;u<m;u++){const p=Math.cos(u/12*PI-f)*(1-Math.pow(16,-u/12));X[u]=(headX-.5*vj*u)*dpr;Y[u]=(H/2+.5*vj*p)*dpr;A[u]=Math.atan2(pb-p,u-ub);pb=p;ub=u}
+      for(let u=m-1;u>=0;u--){
+        const k=u%L.n,t=L.tiles[idx[k]],g=L.glow[idx[k]];
+        c.save();c.translate(X[u],Y[u]);c.rotate(A[u]);
+        c.shadowColor=g;c.shadowBlur=14*dpr;
+        c.drawImage(t,-vj*dpr,-vj*dpr,D*dpr,D*dpr);
+        c.shadowBlur=0;
+        if(u===0&&L.eyes){
+          const e=vj*dpr;
+          [-1,1].forEach(sg=>{c.beginPath();c.arc(e*.36,sg*e*.38,e*.27,0,PI*2);c.fillStyle='#fff';c.fill();
+            c.beginPath();c.arc(e*.44,sg*e*.38,e*.13,0,PI*2);c.fillStyle='#111';c.fill()});
+        }
+        c.restore();
+      }
+    }
+    L.pvraf=requestAnimationFrame(pvFrame);
+  }
+
+  /* ---------- muat gambar ---------- */
+  function loadFile(file){
+    if(!file||!/^image\//.test(file.type)){toast('Pilih file gambar (PNG, JPG, WEBP, GIF)');return}
+    const url=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{L.img=im;L.fname=(file.name||'skin').replace(/\.[^.]+$/,'');
+      if(!$('labName').value)$('labName').value='skin_'+L.fname.replace(/[^\w-]+/g,'_').slice(0,24);
+      L.rot=0;L.fx=L.fy=1;$('labRot').value=0;L.auto=true;$('labAuto').checked=true;autoFit();change();
+      $('labCv').classList.add('has');};
+    im.onerror=()=>toast('Gambar tidak bisa dibaca');
+    im.src=url;
+  }
+
+  /* ---------- interaksi kanvas ---------- */
+  function bindCanvas(){
+    const cv=$c(),P=new Map();let pd=0;
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2)pd=dist();cv.classList.add('drag')});
+    const dist=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
+    cv.addEventListener('pointermove',e=>{
+      if(!P.has(e.pointerId)||!L.img)return;
+      const o=P.get(e.pointerId),f=frame(cv.clientWidth,cv.clientHeight);
+      if(P.size===1){L.ox+=(e.clientX-o[0])/f.S;L.oy+=(e.clientY-o[1])/f.S}
+      P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){const d=dist();if(pd){L.sc*=d/pd}pd=d}
+      L.dirty=true;change();
+    });
+    const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size)cv.classList.remove('drag')};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{if(!L.img)return;e.preventDefault();L.sc*=Math.exp(-e.deltaY*.0015);change()},{passive:false});
+    // drag & drop
+    ['dragenter','dragover'].forEach(t=>cv.addEventListener(t,e=>{e.preventDefault();cv.classList.add('over')}));
+    ['dragleave','drop'].forEach(t=>cv.addEventListener(t,e=>{e.preventDefault();cv.classList.remove('over')}));
+    cv.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)loadFile(f)});
+    // tempel gambar dari clipboard
+    window.addEventListener('paste',e=>{
+      if(!document.body.classList.contains('lab'))return;
+      const it=[...(e.clipboardData?e.clipboardData.items:[])].find(i=>/^image\//.test(i.type));
+      if(it){e.preventDefault();loadFile(it.getAsFile())}
+    });
+    // ukuran kanvas berubah (rotasi layar, resize)
+    if(window.ResizeObserver)new ResizeObserver(()=>drawEditor()).observe(cv);
+  }
+
+  /* ---------- tombol & kontrol ---------- */
+  function bindUI(){
+    const nudge=(dx,dy)=>{L.ox+=dx;L.oy+=dy;change()};
+    $('labUp').onclick=()=>$('labFile').click();
+    $('labFile').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+    $('labZi').onclick=()=>{L.sc*=1.1;change()};$('labZo').onclick=()=>{L.sc/=1.1;change()};
+    $('labL').onclick=()=>nudge(-.03,0);$('labR').onclick=()=>nudge(.03,0);$('labU').onclick=()=>nudge(0,-.03);$('labD').onclick=()=>nudge(0,.03);
+    $('labFh').onclick=()=>{L.fx*=-1;change()};$('labFv').onclick=()=>{L.fy*=-1;change()};
+    $('labRl').onclick=()=>{L.rot=((L.rot-45+540)%360)-180;$('labRot').value=L.rot;change()};
+    $('labRr').onclick=()=>{L.rot=((L.rot+45+540)%360)-180;$('labRot').value=L.rot;change()};
+    $('labRot').oninput=e=>{L.rot=+e.target.value;change()};
+    $('labFit').onclick=()=>{autoFit();change()};
+    $('labRst').onclick=resetAll;
+    $('labN').onchange=e=>{L.n=+e.target.value;L.sel=Math.min(L.sel,L.n-1);if(L.img)autoFit();change()};
+    $('labShape').onchange=e=>{L.shape=e.target.value;change()};
+    $('labBgOn').onchange=e=>{L.bg=e.target.checked?$('labBg').value:'';$('labBg').disabled=!e.target.checked;change()};
+    $('labBg').oninput=e=>{if($('labBgOn').checked){L.bg=e.target.value;change()}};
+    $('labHeadR').onchange=e=>{L.headRight=e.target.checked;change()};
+    $('labTail').onchange=e=>{L.tailFirst=e.target.value==='t'};
+    $('labLay').onchange=e=>{L.layout=e.target.value};
+    $('labEyes').onchange=e=>{L.eyes=e.target.checked};
+    $('labAuto').onchange=e=>{L.auto=e.target.checked;if(L.auto)change()};
+    $('labSame').onclick=()=>{const v=L.glow[L.sel];L.glow=L.glow.map(()=>v);L.auto=false;$('labAuto').checked=false;paintGlow()};
+    const pal=$('labPal');pal.innerHTML=PAL.map(h=>'<button type="button" class="lbsw" data-c="'+h+'" style="background:'+h+'" aria-label="Warna '+h+'"></button>').join('');
+    pal.onclick=e=>{const b=e.target.closest('.lbsw');if(!b)return;L.glow[L.sel]=b.dataset.c;L.auto=false;$('labAuto').checked=false;paintGlow()};
+    const nm=()=>($('labName').value.trim()||'skin_buatan').replace(/[^\w.-]+/g,'_');
+    $('labDl').onclick=async()=>{
+      const fn=nm()+'.json',json=buildJson();
+      let d=DL;if(!d){try{d=await claude.use('downloads')}catch(x){}}
+      if(d){try{await d.save({filename:fn,data:json});toast('Disimpan: '+fn)}catch(err){if(!err||err.code!=='declined')toast('Gagal menyimpan')}return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();
+      toast('Mencoba download '+fn);
+    };
+    $('labCp').onclick=()=>{
+      const json=buildJson(),ok=()=>toast('JSON tersalin');
+      try{navigator.clipboard.writeText(json).then(ok,()=>toast('Gagal menyalin, pakai Download'))}catch(x){toast('Gagal menyalin, pakai Download')}
+    };
+    $('labPng').onclick=()=>{
+      const a=exportTiles(),cv=document.createElement('canvas');cv.width=128*a.length;cv.height=128;
+      const c=cv.getContext('2d');a.forEach((t,i)=>c.drawImage(t,i*128,0));
+      const l=document.createElement('a');l.href=cv.toDataURL('image/png');l.download=nm()+'.png';document.body.appendChild(l);l.click();l.remove();
+    };
+  }
+
+  /* ---------- siklus hidup ---------- */
+  window.labInit=function(){
+    if(!L.ready){L.ready=true;
+      $('labN').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
+      $('labN').value=L.n;bindCanvas();bindUI();syncGlowUI();thumbs();refreshOut();
+    }
+    requestAnimationFrame(()=>{drawEditor();cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
+  };
+  window.labStop=function(){cancelAnimationFrame(L.pvraf);L.pvraf=0};
+})();
