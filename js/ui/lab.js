@@ -11,7 +11,7 @@
 (function(){
   const PAL=['#ff8ef5','#ffffff','#0049c0','#77b9e7','#18d2f2','#71e7d9','#e77279','#e7876f','#ff6944','#e7cb80','#26c6da','#fedeb5','#83c13b','#000000','#fc714a','#606060','#3196f0','#feec64','#f44336','#7042ba','#fca637','#31a79b','#22a8f5','#58c4f5','#ec4243','#8760c7'];
   const L={img:null,fname:'',n:4,sc:1,rot:0,fx:1,fy:1,ox:0,oy:0,
-           shape:'circle',bg:'',headRight:true,mode:'f',anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
+           shape:'circle',bg:'',headRight:true,bx:0,by:0,bh:1,mv:false,anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
            glow:[],auto:true,rz:null,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
 
   const $c=()=>$('labCv');
@@ -19,55 +19,62 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
   /* ---------- geometri bingkai (satuan: piksel CSS kanvas) ---------- */
-  function frame(cw,ch){
-    const pad=14,asp=(L.n+3)/4;
-    const h=Math.min(ch-2*pad,(cw-2*pad)/asp),w=h*asp;
-    return{x:(cw-w)/2,y:(ch-h)/2,w,h,S:h};
+  // Gambar tidak bisa diseret. Bingkai crop (di layar) bisa digeser dan diubah ukurannya lewat pegangan; scroll mengubah ukuran GAMBAR.
+  //   L.bx/L.by : pusat bingkai relatif ke tengah kanvas (px)      L.bh : tinggi bingkai (pecahan dari tinggi maksimum)
+  //   L.sc/L.ox/L.oy : skala & posisi gambar terhadap bingkai dalam satuan S (S = tinggi bingkai), dipakai juga oleh buildTiles
+  const PADV=14;
+  const asp=()=>(L.n+3)/4;
+  const fhMax=(cw,ch)=>Math.max(40,Math.min(ch-2*PADV,(cw-2*PADV)/asp()));
+  function geo(cw,ch){
+    const fhm=fhMax(cw,ch),fh=L.bh*fhm,a=asp(),X=cw/2+L.bx,Y=ch/2+L.by;
+    return{f:{x:X-fh*a/2,y:Y-fh/2,w:fh*a,h:fh,S:fh},ic:[X,Y],u:fh,fhm,fixed:false};
   }
-
-  // Mode 'f' (bingkai crop digeser): gambar diam di tengah kanvas (diperkecil agar muat), bingkai yang bergerak di atasnya.
-  // Mode 'i' (gambar digeser): bingkai diam, gambar yang bergerak. Keduanya memakai ox/oy yang sama (posisi gambar terhadap bingkai).
-  function bbox(){   // ukuran kotak pembatas gambar yang sudah diputar, dalam satuan S
+  function bbox(){   // kotak pembatas gambar yang sudah diputar, dalam satuan S
     const t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t)),w=L.img.naturalWidth*L.sc,h=L.img.naturalHeight*L.sc;
     return{w:w*c+h*s,h:w*s+h*c};
   }
-  function geo(cw,ch){
-    const f0=frame(cw,ch);
-    if(L.mode!=='f'||!L.img)return{f:f0,ic:[f0.x+f0.w/2,f0.y+f0.h/2],u:f0.S,fixed:false};
-    const b=bbox(),pad=14,asp=(L.n+3)/4,u=Math.min((cw-2*pad)/b.w,(ch-2*pad)/b.h);   // gambar selalu muat utuh, ukuran tampilnya tetap saat zoom
-    const fcx=cw/2-L.ox*u,fcy=ch/2-L.oy*u;
-    return{f:{x:fcx-u*asp/2,y:fcy-u/2,w:u*asp,h:u,S:u},ic:[cw/2,ch/2],u,fixed:true};
+  function coverSc(){   // skala saat gambar tepat menutupi bingkai (sama dengan Auto Fit)
+    const a=asp(),t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+    return Math.max((a*c+s)/L.img.naturalWidth,(a*s+c)/L.img.naturalHeight);
   }
-  // Bingkai crop harus tetap di dalam gambar (dihitung benar juga saat gambar diputar).
-  // Sumbu yang gambarnya tidak lebih besar dari bingkai dikunci di tengah: tinggi pas = tidak bisa geser atas-bawah.
-  function coverSc(){   // skala terkecil: gambar tepat menutupi bingkai (sama dengan Auto Fit)
-    const asp=(L.n+3)/4,t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
-    return Math.max((asp*c+s)/L.img.naturalWidth,(asp*s+c)/L.img.naturalHeight);
-  }
-  function zoomBy(k){   // zoom di sekitar pusat bingkai; batas: tidak lebih kecil dari bingkai, tidak lebih kecil dari 32 px gambar
-    if(!L.img)return;
-    const o=L.sc,mn=coverSc();L.sc=clamp(L.sc*k,mn,Math.max(mn,1/32));
-    const r=L.sc/o;L.ox*=r;L.oy*=r;change();
-  }
-  function clampOff(){
-    if(!L.img)return;
-    const mn=coverSc();L.sc=clamp(L.sc,mn,Math.max(mn,1/32));
-    const t=L.rot*Math.PI/180,co=Math.cos(t),si=Math.sin(t),ac=Math.abs(co),as=Math.abs(si),
-          W=L.img.naturalWidth*L.sc,H=L.img.naturalHeight*L.sc,fw=(L.n+3)/4,
-          ex=(fw*ac+as)/2,ey=(fw*as+ac)/2,                    // setengah ukuran bingkai pada sumbu gambar
-          cx=-L.ox,cy=-L.oy,lx=cx*co+cy*si,ly=-cx*si+cy*co,  // pusat bingkai pada sumbu gambar
-          mx=Math.max(0,W/2-ex),my=Math.max(0,H/2-ey),
+  const scLimits=()=>{const mn=coverSc();return[mn*.1,Math.max(mn,1/32)]};   // gambar boleh dikecilkan sampai 10% ukuran pas; terbesar: bingkai 32 px gambar
+  // Jepit pusat bingkai (satuan S, relatif pusat gambar) agar bingkai setinggi h berada di dalam gambar (benar juga saat gambar diputar).
+  // Sumbu yang gambarnya tidak lebih besar dari bingkai dikunci di tengah. ok=true bila bingkai memang sudah di dalam gambar.
+  function fitCenter(cx,cy,sc,h){
+    const t=L.rot*Math.PI/180,co=Math.cos(t),si=Math.sin(t),ac=Math.abs(co),as=Math.abs(si),a=asp(),
+          W=L.img.naturalWidth*sc,H=L.img.naturalHeight*sc,ex=h*(a*ac+as)/2,ey=h*(a*as+ac)/2,
+          lx=cx*co+cy*si,ly=-cx*si+cy*co,mx=Math.max(0,W/2-ex),my=Math.max(0,H/2-ey),
           nx=clamp(lx,-mx,mx),ny=clamp(ly,-my,my);
-    L.ox=-(nx*co-ny*si);L.oy=-(nx*si+ny*co);
+    return{x:nx*co-ny*si,y:nx*si+ny*co,ok:W>=2*ex-1e-9&&H>=2*ey-1e-9&&Math.abs(lx)<=mx+1e-9&&Math.abs(ly)<=my+1e-9};
+  }
+  // Rapikan semua batas: skala gambar, ukuran bingkai, bingkai di dalam gambar, bingkai di dalam kanvas.
+  // fixIC=true: gambar diam di layar (saat bingkai digeser/diubah ukurannya), bingkai yang berhenti di tepi.
+  // fixIC=false: bingkai diam di layar, gambar yang menyesuaikan (saat zoom/putar).
+  function settle(fixIC){
+    const cv=$c(),cw=cv.clientWidth,ch=cv.clientHeight;if(!L.img||!cw)return;
+    const [mn,mx]=scLimits();L.sc=clamp(L.sc,mn,mx);
+    const fhm=fhMax(cw,ch);L.bh=clamp(L.bh,Math.min(1,24/fhm),1);
+    const fh=L.bh*fhm,hw=fh*asp()/2,hh=fh/2,icx=cw/2+L.bx+L.ox*fh,icy=ch/2+L.by+L.oy*fh;   // pusat gambar di layar
+    for(let k=0;k<3;k++){
+      const r=fitCenter(-L.ox,-L.oy,L.sc,1);L.ox=-r.x;L.oy=-r.y;
+      if(fixIC){L.bx=icx-cw/2-L.ox*fh;L.by=icy-ch/2-L.oy*fh}
+      const X=clamp(cw/2+L.bx,PADV+hw,Math.max(PADV+hw,cw-PADV-hw)),Y=clamp(ch/2+L.by,PADV+hh,Math.max(PADV+hh,ch-PADV-hh));
+      L.bx=X-cw/2;L.by=Y-ch/2;
+      if(fixIC){L.ox=(icx-X)/fh;L.oy=(icy-Y)/fh}
+    }
+  }
+  function zoomBy(k){   // ubah ukuran gambar di sekitar pusat bingkai (bingkai tetap)
+    if(!L.img)return;
+    const [mn,mx]=scLimits(),o=L.sc;L.sc=clamp(L.sc*k,mn,mx);const r=L.sc/o;L.ox*=r;L.oy*=r;change();
   }
 
   /* ---------- transformasi gambar ---------- */
   // sc = tinggi gambar (piksel gambar -> satuan S). Offset ox/oy dalam satuan S dari pusat bingkai.
-  function autoFit(){
+  function autoFit(){   // gambar menutupi bingkai, dan seluruh gambar muat di kanvas
     if(!L.img)return;
-    const asp=(L.n+3)/4,t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
-    const bw=asp*c+s,bh=asp*s+c;   // bingkai dilihat dari sumbu gambar yang diputar
-    L.sc=Math.max(bw/L.img.naturalWidth,bh/L.img.naturalHeight);L.ox=L.oy=0;
+    L.sc=coverSc();L.ox=L.oy=L.bx=L.by=0;L.bh=1;
+    const cv=$c(),cw=cv.clientWidth,ch=cv.clientHeight;
+    if(cw){const b=bbox(),fhm=fhMax(cw,ch);L.bh=clamp(Math.min(fhm,(cw-2*PADV)/b.w,(ch-2*PADV)/b.h)/fhm,.05,1)}
   }
   function resetAll(){L.rot=0;L.fx=L.fy=1;$('labRot').value=0;autoFit();change()}
   function applyTf(c,cx,cy,u,fixed){
@@ -108,7 +115,7 @@
       c.setLineDash(sel?[]:[5,4]);c.stroke();c.setLineDash([]);
     }
     // kisi sepertiga, tanda pusat, dan titik pegangan (hanya saat bingkai yang digeser)
-    if(L.img&&L.mode==='f'){
+    if(L.img){
       c.save();c.beginPath();c.rect(f.x,f.y,f.w,f.h);c.clip();
       c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.22)';c.setLineDash([3,4]);c.beginPath();
       for(let k=1;k<3;k++){c.moveTo(f.x+f.w*k/3,f.y);c.lineTo(f.x+f.w*k/3,f.y+f.h);c.moveTo(f.x,f.y+f.h*k/3);c.lineTo(f.x+f.w,f.y+f.h*k/3)}
@@ -212,7 +219,7 @@
     $('labInfo').textContent=has?L.n+' tile, '+(L.n===1?'1 segmen':'ukuran bingkai '+(L.n+3)+':4')+', tile 128x128 px'+(L.shape==='circle'?' (bulat)':' (persegi)'):'Belum ada gambar.';
   }
   function change(){
-    clampOff();L.dirty=true;
+    settle(false);L.dirty=true;
     cancelAnimationFrame(L.raf);
     L.raf=requestAnimationFrame(()=>{
       if(L.dirty){L.dirty=false;buildTiles();syncGlowUI();thumbs();refreshOut()}
@@ -268,8 +275,8 @@
   function bindCanvas(){
     const cv=$c(),P=new Map();let pd=0;
     const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-    const hit=(x,y)=>{   // pegangan terdekat (sudut diutamakan), atau 'in' bila di dalam bingkai
-      if(!L.img||L.mode!=='f')return null;
+    const hit=(x,y)=>{   // pegangan terdekat (sudut diutamakan), atau 'inside' bila di dalam bingkai
+      if(!L.img)return null;
       const f=geo(cv.clientWidth,cv.clientHeight).f,fy=f.y+f.h/2,tol=11;
       for(const [a,b] of HND){if(Math.hypot(x-(f.x+f.w/2+a*f.w/2),y-(fy+b*f.h/2))<=tol)return{hx:a,hy:b}}
       return x>=f.x&&x<=f.x+f.w&&y>=f.y&&y<=f.y+f.h?{hx:0,hy:0,inside:true}:null;
@@ -278,30 +285,35 @@
     const dist=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
     cv.addEventListener('pointerdown',e=>{
       cv.setPointerCapture(e.pointerId);
-      if(P.size===0){const [x,y]=rel(e),h=hit(x,y);L.rz=h&&!h.inside?{ax:-h.hx,ay:-h.hy}:null;cv.style.cursor=cur(h)}
+      if(P.size===0){const [x,y]=rel(e),h=hit(x,y);L.rz=h&&!h.inside?{ax:-h.hx,ay:-h.hy}:null;L.mv=!!(h&&h.inside);cv.style.cursor=cur(h);if(h)cv.classList.add('drag')}
       P.set(e.pointerId,[e.clientX,e.clientY]);
-      if(P.size===2){pd=dist();L.rz=null}
-      cv.classList.add('drag');
+      if(P.size===2){pd=dist();L.rz=null;L.mv=false}
     });
     cv.addEventListener('pointermove',e=>{
       if(!P.has(e.pointerId)){const [x,y]=rel(e);cv.style.cursor=cur(hit(x,y));return}
       if(!L.img)return;
       const o=P.get(e.pointerId),cw=cv.clientWidth,ch=cv.clientHeight;
-      if(L.rz&&P.size===1){   // ubah ukuran bingkai (rasio tetap), sisi/sudut seberangnya diam
-        const [x,y]=rel(e),g=geo(cw,ch),asp=(L.n+3)/4,{ax,ay}=L.rz,hx=-ax,hy=-ay,
-              px=(x-g.ic[0])/g.u,py=(y-g.ic[1])/g.u,Ax=-L.ox+ax*asp/2,Ay=-L.oy+ay/2,mn=coverSc();
-        let h=Math.max(hx?Math.max(0,(px-Ax)*hx)/asp:0,hy?Math.max(0,(py-Ay)*hy):0);
-        h=clamp(h,L.sc/Math.max(mn,1/32),L.sc/mn);
-        L.sc/=h;L.ox=-(Ax+hx*asp*h/2)/h;L.oy=-(Ay+hy*h/2)/h;
-        P.set(e.pointerId,[e.clientX,e.clientY]);change();return;
+      if(L.rz&&P.size===1){   // ubah ukuran bingkai (rasio tetap): sisi/sudut seberangnya diam, gambar diam di layar
+        const [x,y]=rel(e),g=geo(cw,ch),a=asp(),fh=g.u,{ax,ay}=L.rz,hx=-ax,hy=-ay,
+              icx=g.ic[0]+L.ox*fh,icy=g.ic[1]+L.oy*fh,px=(x-icx)/fh,py=(y-icy)/fh,Ax=-L.ox+ax*a/2,Ay=-L.oy+ay/2;
+        let h=Math.max(hx?Math.max(0,(px-Ax)*hx)/a:0,hy?Math.max(0,(py-Ay)*hy):0);
+        const lo=Math.max(24/fh,L.sc*32),hi=Math.max(lo,g.fhm/fh);
+        const ok=hh=>fitCenter(Ax+hx*a*hh/2,Ay+hy*hh/2,L.sc,hh).ok;   // bingkai baru masih di dalam gambar?
+        h=clamp(h,lo,hi);
+        if(ok(1)){ if(!ok(h)){let l=lo,r=h;if(!ok(l))r=l;else{for(let i=0;i<28;i++){const m=(l+r)/2;ok(m)?l=m:r=m}}h=l} }
+        else h=Math.min(h,1);   // gambar lebih kecil dari bingkai: boleh mengecil, tidak boleh membesar
+        const cxr=Ax+hx*a*h/2,cyr=Ay+hy*h/2;
+        L.bx=icx+cxr*fh-cw/2;L.by=icy+cyr*fh-ch/2;L.sc/=h;L.ox=-cxr/h;L.oy=-cyr/h;L.bh=h*fh/g.fhm;
+        P.set(e.pointerId,[e.clientX,e.clientY]);settle(true);change();return;
       }
-      const g=geo(cw,ch),k=(L.mode==='f'?-1:1)/g.u;
-      if(P.size===1){L.ox+=(e.clientX-o[0])*k;L.oy+=(e.clientY-o[1])*k}
+      if(L.mv&&P.size===1){   // geser bingkai; gambar diam di layar
+        const fh=geo(cw,ch).u,dx=e.clientX-o[0],dy=e.clientY-o[1];
+        L.bx+=dx;L.by+=dy;L.ox-=dx/fh;L.oy-=dy/fh;P.set(e.pointerId,[e.clientX,e.clientY]);settle(true);change();return;
+      }
       P.set(e.pointerId,[e.clientX,e.clientY]);
       if(P.size===2){const d=dist();if(pd)zoomBy(d/pd);pd=d}
-      L.dirty=true;change();
     });
-    const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size){L.rz=null;cv.classList.remove('drag')}};
+    const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size){L.rz=null;L.mv=false;cv.classList.remove('drag')}};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
     cv.addEventListener('wheel',e=>{if(!L.img)return;e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015))},{passive:false});
     // drag & drop
@@ -322,7 +334,7 @@
 
   /* ---------- tombol & kontrol ---------- */
   function bindUI(){
-    const nudge=(dx,dy)=>{const m=L.mode==='f'?-1:1;L.ox+=m*dx;L.oy+=m*dy;change()};
+    const nudge=(dx,dy)=>{if(!L.img)return;const fh=geo($c().clientWidth,$c().clientHeight).u;L.bx+=dx*fh;L.by+=dy*fh;L.ox-=dx;L.oy-=dy;settle(true);change()};   // geser bingkai, gambar diam
     $('labUp').onclick=()=>$('labFile').click();
     $('labFile').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
     $('labZi').onclick=()=>zoomBy(1.1);$('labZo').onclick=()=>zoomBy(1/1.1);
@@ -341,7 +353,6 @@
     $('labTail').onchange=e=>{L.tailFirst=e.target.value==='t'};
     $('labLay').onchange=e=>{L.layout=e.target.value};
     $('labEyes').onchange=e=>{L.eyes=e.target.checked};
-    $('labMode').onchange=e=>{L.mode=e.target.value;change()};
     $('labAnim').onclick=()=>{L.anim=!L.anim;L.pvLast=0;paintAnim()};
     $('labPvLen').onchange=e=>{L.pvLong=e.target.value==='l'};
     $('labAuto').onchange=e=>{L.auto=e.target.checked;if(L.auto)change()};
@@ -369,7 +380,7 @@
   window.labInit=function(){
     if(!L.ready){L.ready=true;
       $('labN').innerHTML=Array.from({length:9},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
-      $('labN').value=L.n;$('labHeadR').checked=L.headRight;$('labMode').value=L.mode;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
+      $('labN').value=L.n;$('labHeadR').checked=L.headRight;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
     }
     requestAnimationFrame(()=>{drawEditor();L.pvLast=0;cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
   };
