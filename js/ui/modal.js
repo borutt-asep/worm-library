@@ -1,7 +1,7 @@
 // Dialog detail: klik kartu -> lihat info, preview, kode JSON, download / salin.
 
 async function showHead(c){
-  const g=HGL().find(x=>x.id===c.dataset.g),s=g.items.find(x=>x.id==c.dataset.i),fn=(game==='timap'?'timap_':game==='w25'?'w2025_':game==='w24'?'w2024'+hv+'_':game==='w24v2'?'w2024v2_':'')+g.id+'_'+s.id+'.json';
+  const g=HGL().find(x=>x.id===c.dataset.g),s=g.items.find(x=>x.id==c.dataset.i),fn=(game==='timap'?'timap_':game==='w25'?'w2025_':game==='w24'?'w2024'+hv+'_':game==='w24v2'?'w2024v2_':game==='w24v3'?'w2024v3_':'')+g.id+'_'+s.id+'.json';
   $('dbody').innerHTML='<h2 style="margin-top:6px"></h2><div class="meta" id="dm"></div><div class="himg big2"></div><div class="meta" id="dx"></div><div class="act"><button class="pill on" id="dd" type="button">\u2B07 Download JSON</button><button class="pill" id="cp" type="button">Salin JSON</button></div><details open><summary class="meta">Lihat kode JSON (struktur dari registry)</summary><textarea class="js" readonly></textarea></details>';
   $('dbody').querySelector('h2').textContent=g.name+' #'+s.id;
   $('dm').textContent='ID '+s.id+(s.vn>1?' \u00B7 varian '+s.vi+' dari '+s.vn:'')+' \u00B7 '+price(s)+' \u00B7 '+fn;
