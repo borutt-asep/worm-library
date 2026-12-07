@@ -11,7 +11,7 @@
 (function(){
   const PAL=['#ff8ef5','#ffffff','#0049c0','#77b9e7','#18d2f2','#71e7d9','#e77279','#e7876f','#ff6944','#e7cb80','#26c6da','#fedeb5','#83c13b','#000000','#fc714a','#606060','#3196f0','#feec64','#f44336','#7042ba','#fca637','#31a79b','#22a8f5','#58c4f5','#ec4243','#8760c7'];
   const L={img:null,fname:'',n:4,sc:1,rot:0,fx:1,fy:1,ox:0,oy:0,
-           shape:'circle',bg:'',headRight:true,bx:0,by:0,bh:1,mv:false,anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
+           shape:'circle',bg:'',headRight:true,wear:{hat:null,eyes:0,mouth:0,glasses:null},wearTab:'hat',bx:0,by:0,bh:1,mv:false,anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
            glow:[],auto:true,rz:null,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
 
   const $c=()=>$('labCv');
@@ -228,6 +228,54 @@
     drawEditor();
   }
 
+  /* ---------- wear: topi, mata, mulut, kacamata (hanya untuk preview; JSON game tidak memuatnya) ---------- */
+  const WEAR=[['hat','Topi'],['eyes','Mata'],['mouth','Mulut'],['glasses','Kacamata']];
+  const wearItems=cat=>((typeof HG!=='undefined'&&HG.find(g=>g.id===cat))||{items:[]}).items;
+  function wearDefaults(){
+    const C=(typeof FACE_CONFIG!=='undefined'&&FACE_CONFIG)||{};
+    L.wear={hat:null,eyes:C.eyes!=null?C.eyes:0,mouth:C.mouth!=null?C.mouth:0,glasses:null};
+  }
+  function wearThumb(cat,it){   // gambar kecil item dari atlas kepala
+    const cv=document.createElement('canvas');cv.width=cv.height=96;
+    if(typeof FACE!=='undefined'&&FACE.img){
+      const c=cv.getContext('2d');
+      c.drawImage(FACE.img,(it.x%COLS2)*128,Math.floor(it.x/COLS2)*128,128,128,0,0,96,96);
+    }
+    return cv;
+  }
+  function paintWear(){
+    const tabs=$('labWTabs'),grid=$('labWGrid');if(!tabs||!grid)return;
+    tabs.innerHTML='';
+    WEAR.forEach(([k,nm])=>{
+      const b=document.createElement('button');b.type='button';b.className='lbb'+(k===L.wearTab?' pri':'');
+      b.textContent=nm+(L.wear[k]!==null?' #'+L.wear[k]:'');
+      b.onclick=()=>{L.wearTab=k;paintWear()};tabs.appendChild(b);
+    });
+    grid.innerHTML='';
+    const cat=L.wearTab,none=document.createElement('button');
+    none.type='button';none.className='lbwi none'+(L.wear[cat]===null?' on':'');none.textContent='Tanpa';
+    none.onclick=()=>{L.wear[cat]=null;paintWear()};grid.appendChild(none);
+    wearItems(cat).forEach(it=>{
+      const b=document.createElement('button');b.type='button';b.className='lbwi'+(L.wear[cat]===it.id?' on':'');
+      b.title='#'+it.id+(it.t?' · '+it.t:'');b.setAttribute('aria-label',WEAR.find(w=>w[0]===cat)[1]+' #'+it.id);
+      b.appendChild(wearThumb(cat,it));b.onclick=()=>{L.wear[cat]=it.id;paintWear()};grid.appendChild(b);
+    });
+    if(!(typeof FACE!=='undefined'&&FACE.img)&&typeof faceLoad==='function'&&!L.wearWait){   // atlas belum siap: gambar ulang setelah dimuat
+      L.wearWait=true;faceLoad().then(()=>{L.wearWait=false;paintWear()},()=>{L.wearWait=false});
+    }
+  }
+  function drawWear(c,x,y,D,ang){   // urutan layer: mata, mulut, kacamata, topi; pusat = segmen kepala, ikut sudut kepala
+    if(!(typeof FACE!=='undefined'&&FACE.img&&typeof faceGeom==='function'))return;
+    c.save();c.translate(x,y);if(ang)c.rotate(ang);
+    for(const cat of ['eyes','mouth','glasses','hat']){
+      const id=L.wear[cat];if(id===null)continue;
+      const it=wearItems(cat).find(s=>s.id===id),gm=it&&faceGeom(cat,id);if(!gm)continue;
+      const sz=D/gm.s,ox=(gm.cx-64)/128*D,oy=(gm.cy-64)/128*D;
+      c.drawImage(FACE.img,(it.x%COLS2)*128,Math.floor(it.x/COLS2)*128,128,128,ox-sz/2,oy-sz/2,sz,sz);
+    }
+    c.restore();
+  }
+
   /* ---------- preview cacing (gerak sama seperti preview skin library) ---------- */
   function pvFrame(){
     const cv=$('labPv');if(!cv||!cv.isConnected||!document.body.classList.contains('lab')){L.pvraf=0;return}
@@ -248,13 +296,13 @@
         c.shadowColor=g;c.shadowBlur=14*dpr;
         c.drawImage(t,-vj*dpr,-vj*dpr,D*dpr,D*dpr);
         c.shadowBlur=0;
-        if(u===0&&L.eyes&&!(typeof drawFace==='function'&&FACE&&FACE.img)){   // cadangan (atlas kepala belum siap): mata buatan
+        if(u===0&&L.eyes&&!(typeof FACE!=='undefined'&&FACE.img)){   // cadangan (atlas kepala belum siap): mata buatan
           const e=vj*dpr;
           [-1,1].forEach(sg=>{c.beginPath();c.arc(e*.36,sg*e*.38,e*.27,0,PI*2);c.fillStyle='#fff';c.fill();
             c.beginPath();c.arc(e*.44,sg*e*.38,e*.13,0,PI*2);c.fillStyle='#111';c.fill()});
         }
         c.restore();
-        if(u===0&&L.eyes&&typeof drawFace==='function')drawFace(c,X[u],Y[u],D*dpr,A[u]);   // mata + mulut asli game, sama seperti preview library
+        if(u===0&&L.eyes)drawWear(c,X[u],Y[u],D*dpr,A[u]);   // mata, mulut, kacamata, topi asli game (atlas kepala), sama seperti preview library
       }
     }
     L.pvraf=requestAnimationFrame(pvFrame);
@@ -354,6 +402,8 @@
     $('labTail').onchange=e=>{L.tailFirst=e.target.value==='t'};
     $('labLay').onchange=e=>{L.layout=e.target.value};
     $('labEyes').onchange=e=>{L.eyes=e.target.checked};
+    $('labWOff').onclick=()=>{L.wear={hat:null,eyes:null,mouth:null,glasses:null};paintWear()};
+    $('labWDef').onclick=()=>{wearDefaults();paintWear()};
     $('labAnim').onclick=()=>{L.anim=!L.anim;L.pvLast=0;paintAnim()};
     $('labPvLen').onchange=e=>{L.pvLong=e.target.value==='l'};
     $('labAuto').onchange=e=>{L.auto=e.target.checked;if(L.auto)change()};
@@ -381,7 +431,7 @@
   window.labInit=function(){
     if(!L.ready){L.ready=true;
       $('labN').innerHTML=Array.from({length:9},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
-      $('labN').value=L.n;$('labHeadR').checked=L.headRight;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
+      $('labN').value=L.n;$('labHeadR').checked=L.headRight;bindCanvas();paintAnim();wearDefaults();paintWear();bindUI();syncGlowUI();thumbs();refreshOut();
     }
     if(typeof faceLoad==='function')faceLoad();
     requestAnimationFrame(()=>{drawEditor();L.pvLast=0;cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
