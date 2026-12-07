@@ -37,9 +37,17 @@
     const fcx=cw/2-L.ox*u,fcy=ch/2-L.oy*u;
     return{f:{x:fcx-u*asp/2,y:fcy-u/2,w:u*asp,h:u,S:u},ic:[cw/2,ch/2],u,fixed:true};
   }
-  function clampOff(){   // pusat bingkai tidak boleh keluar dari gambar
-    if(!L.img||L.mode!=='f')return;
-    const b=bbox();L.ox=clamp(L.ox,-b.w/2,b.w/2);L.oy=clamp(L.oy,-b.h/2,b.h/2);
+  // Bingkai crop harus tetap di dalam gambar (dihitung benar juga saat gambar diputar).
+  // Sumbu yang gambarnya tidak lebih besar dari bingkai dikunci di tengah: tinggi pas = tidak bisa geser atas-bawah.
+  function clampOff(){
+    if(!L.img)return;
+    const t=L.rot*Math.PI/180,co=Math.cos(t),si=Math.sin(t),ac=Math.abs(co),as=Math.abs(si),
+          W=L.img.naturalWidth*L.sc,H=L.img.naturalHeight*L.sc,fw=(L.n+3)/4,
+          ex=(fw*ac+as)/2,ey=(fw*as+ac)/2,                    // setengah ukuran bingkai pada sumbu gambar
+          cx=-L.ox,cy=-L.oy,lx=cx*co+cy*si,ly=-cx*si+cy*co,  // pusat bingkai pada sumbu gambar
+          mx=Math.max(0,W/2-ex),my=Math.max(0,H/2-ey),
+          nx=clamp(lx,-mx,mx),ny=clamp(ly,-my,my);
+    L.ox=-(nx*co-ny*si);L.oy=-(nx*si+ny*co);
   }
 
   /* ---------- transformasi gambar ---------- */
