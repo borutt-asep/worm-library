@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/worm.css">
 <link rel="stylesheet" href="css/dialog.css">
+<link rel="stylesheet" href="css/lab.css">
 </head>
 <body>
 
@@ -51,6 +52,7 @@
     <nav class="hnav" aria-label="Menu utama">
       <button type="button" class="hbtn" id="themeBtn" aria-label="Ganti tema warna"><span aria-hidden="true" id="themeIco">&#9790;</span></button>
       <button class="hbtn on" id="navHome" type="button"><span aria-hidden="true">&#8962;</span> Home</button>
+      <button class="hbtn" id="navLab" type="button"><span aria-hidden="true">&#9998;</span> Skin Lab</button>
       <button class="hbtn" id="navAbout" type="button"><span aria-hidden="true">&#9432;</span> About</button>
     </nav>
   </div>
@@ -101,6 +103,86 @@
       <p class="ab-txt">Skin Library adalah koleksi skin dan kepala cacing dari Wormate (2016 sampai 2026) dan Timap. Pilih game, lihat tampilannya di kartu, buka preview-nya, lalu simpan sebagai file JSON.</p>
     </div>
   <p class="abf"><button class="hbtn on" id="abBack" type="button"><span aria-hidden="true">&#8962;</span> Kembali ke daftar skin</button></p>
+</section>
+
+<!-- Tab Skin Lab: pembuat skin, menggantikan daftar skin saat tombol Skin Lab dipencet -->
+<section id="labV" aria-labelledby="labT">
+  <div class="lbh">
+    <h2 id="labT">Skin Lab</h2>
+    <p>Buat skin sendiri dari gambar. Pilih jumlah tile (Size), atur posisi gambar di bingkai, lalu simpan sebagai JSON. Bingkai berbanding (tile+3):4 karena tiap tile bergeser seperempat lebar dan saling tumpang tindih, seperti segmen cacing di game.</p>
+  </div>
+
+  <div class="lbcard">
+    <h3>1. Gambar</h3>
+    <canvas id="labCv" aria-label="Editor gambar skin"></canvas>
+    <div class="lbtools">
+      <button class="lbb pri" id="labUp" type="button">&#8679; Upload</button>
+      <input id="labFile" type="file" accept="image/*" hidden>
+      <div class="lbg">
+        <button class="lbb" id="labZi" type="button" title="Perbesar">&#43;</button>
+        <button class="lbb" id="labZo" type="button" title="Perkecil">&#8722;</button>
+      </div>
+      <div class="lbg">
+        <button class="lbb" id="labL" type="button" title="Geser kiri">&larr;</button>
+        <button class="lbb" id="labR" type="button" title="Geser kanan">&rarr;</button>
+        <button class="lbb" id="labU" type="button" title="Geser atas">&uarr;</button>
+        <button class="lbb" id="labD" type="button" title="Geser bawah">&darr;</button>
+      </div>
+      <div class="lbg">
+        <button class="lbb" id="labFh" type="button" title="Balik horizontal">&#8596;</button>
+        <button class="lbb" id="labFv" type="button" title="Balik vertikal">&#8597;</button>
+      </div>
+      <div class="lbg">
+        <button class="lbb" id="labRl" type="button" title="Putar kiri 45">&#8634;</button>
+        <button class="lbb" id="labRr" type="button" title="Putar kanan 45">&#8635;</button>
+      </div>
+      <div class="lbg">
+        <button class="lbb" id="labFit" type="button">Auto Fit</button>
+        <button class="lbb" id="labRst" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="lbrow" style="margin-top:14px">
+      <label class="lbf">Size (jumlah tile, frame per tile)<select id="labN"></select></label>
+      <label class="lbf">Putar halus <input id="labRot" type="range" min="-180" max="180" step="1" value="0"></label>
+      <label class="lbf">Bentuk tile<select id="labShape"><option value="circle">Bulat</option><option value="square">Persegi</option></select></label>
+      <div class="lbf">Latar tile (untuk gambar transparan)
+        <span style="display:flex;gap:8px;align-items:center"><label class="lbck"><input id="labBgOn" type="checkbox"> Pakai</label><input id="labBg" type="color" value="#ffffff" disabled></span>
+      </div>
+      <label class="lbck"><input id="labHeadR" type="checkbox"> Kepala di sisi kanan gambar</label>
+    </div>
+    <p class="lbhint"><b>Tips:</b> seret gambar untuk menggeser, scroll atau cubit untuk zoom, Ctrl+V untuk menempel gambar. Lingkaran putus-putus menunjukkan tiap tile; yang merah muda adalah tile terpilih.</p>
+  </div>
+
+  <div class="lbcard">
+    <h3>2. Warna glow tiap tile</h3>
+    <div class="lbrow">
+      <label class="lbck"><input id="labAuto" type="checkbox" checked> Otomatis dari gambar</label>
+      <button class="lbb" id="labSame" type="button">Samakan semua dengan tile terpilih</button>
+    </div>
+    <div class="lbglow" id="labGlow"></div>
+    <div class="lbf">Palet cepat (klik untuk tile terpilih)</div>
+    <div class="lbpal" id="labPal"></div>
+  </div>
+
+  <div class="lbcard">
+    <h3>3. Hasil</h3>
+    <canvas id="labPv" aria-hidden="true"></canvas>
+    <div class="lbtiles" id="labTiles" style="margin-top:12px"></div>
+    <p class="lbinfo" id="labInfo">Belum ada gambar.</p>
+    <div class="lbrow" style="margin-top:12px">
+      <label class="lbck"><input id="labEyes" type="checkbox" checked> Mata di preview</label>
+      <label class="lbf">Susunan tile di file<select id="labLay"><option value="h">Horizontal</option><option value="v">Vertikal</option></select></label>
+      <label class="lbf">Urutan tile di file<select id="labTail"><option value="h">Kepala dulu</option><option value="t">Ekor dulu</option></select></label>
+    </div>
+    <div class="lbout">
+      <label class="lbf">Nama file<input id="labName" type="text" placeholder="skin_buatan" maxlength="40"></label>
+      <button class="lbb pri" id="labDl" type="button" disabled>Download JSON</button>
+      <button class="lbb" id="labCp" type="button" disabled>Salin JSON</button>
+      <button class="lbb" id="labPng" type="button" disabled>Download PNG</button>
+    </div>
+  </div>
+
+  <p class="abf"><button class="hbtn on" id="labBack" type="button"><span aria-hidden="true">&#8962;</span> Kembali ke daftar skin</button></p>
 </section>
 
 <!-- Daftar skin / kepala dirender ke sini -->
@@ -166,6 +248,7 @@
 <script src="js/ui/games.js"></script>
 <script src="js/ui/controls.js"></script>
 <script src="js/ui/lock.js"></script>
+<script src="js/ui/lab.js"></script>
 <script src="js/ui/nav.js"></script>
 <script src="js/ui/theme.js"></script>
 
