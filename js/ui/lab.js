@@ -12,9 +12,10 @@
   const PAL=['#ff8ef5','#ffffff','#0049c0','#77b9e7','#18d2f2','#71e7d9','#e77279','#e7876f','#ff6944','#e7cb80','#26c6da','#fedeb5','#83c13b','#000000','#fc714a','#606060','#3196f0','#feec64','#f44336','#7042ba','#fca637','#31a79b','#22a8f5','#58c4f5','#ec4243','#8760c7'];
   const L={img:null,fname:'',n:4,sc:1,rot:0,fx:1,fy:1,ox:0,oy:0,
            shape:'circle',bg:'',headRight:true,mode:'f',anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
-           glow:[],auto:true,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
+           glow:[],auto:true,rz:null,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
 
   const $c=()=>$('labCv');
+  const HND=[[-1,-1],[1,-1],[1,1],[-1,1],[0,-1],[1,0],[0,1],[-1,0]];   // sudut dulu, lalu tengah sisi
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
   /* ---------- geometri bingkai (satuan: piksel CSS kanvas) ---------- */
@@ -33,14 +34,24 @@
   function geo(cw,ch){
     const f0=frame(cw,ch);
     if(L.mode!=='f'||!L.img)return{f:f0,ic:[f0.x+f0.w/2,f0.y+f0.h/2],u:f0.S,fixed:false};
-    const b=bbox(),pad=14,asp=(L.n+3)/4,u=Math.min(f0.S,(cw-2*pad)/b.w,(ch-2*pad)/b.h);
+    const b=bbox(),pad=14,asp=(L.n+3)/4,u=Math.min((cw-2*pad)/b.w,(ch-2*pad)/b.h);   // gambar selalu muat utuh, ukuran tampilnya tetap saat zoom
     const fcx=cw/2-L.ox*u,fcy=ch/2-L.oy*u;
     return{f:{x:fcx-u*asp/2,y:fcy-u/2,w:u*asp,h:u,S:u},ic:[cw/2,ch/2],u,fixed:true};
   }
   // Bingkai crop harus tetap di dalam gambar (dihitung benar juga saat gambar diputar).
   // Sumbu yang gambarnya tidak lebih besar dari bingkai dikunci di tengah: tinggi pas = tidak bisa geser atas-bawah.
+  function coverSc(){   // skala terkecil: gambar tepat menutupi bingkai (sama dengan Auto Fit)
+    const asp=(L.n+3)/4,t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t));
+    return Math.max((asp*c+s)/L.img.naturalWidth,(asp*s+c)/L.img.naturalHeight);
+  }
+  function zoomBy(k){   // zoom di sekitar pusat bingkai; batas: tidak lebih kecil dari bingkai, tidak lebih kecil dari 32 px gambar
+    if(!L.img)return;
+    const o=L.sc,mn=coverSc();L.sc=clamp(L.sc*k,mn,Math.max(mn,1/32));
+    const r=L.sc/o;L.ox*=r;L.oy*=r;change();
+  }
   function clampOff(){
     if(!L.img)return;
+    const mn=coverSc();L.sc=clamp(L.sc,mn,Math.max(mn,1/32));
     const t=L.rot*Math.PI/180,co=Math.cos(t),si=Math.sin(t),ac=Math.abs(co),as=Math.abs(si),
           W=L.img.naturalWidth*L.sc,H=L.img.naturalHeight*L.sc,fw=(L.n+3)/4,
           ex=(fw*ac+as)/2,ey=(fw*as+ac)/2,                    // setengah ukuran bingkai pada sumbu gambar
@@ -96,10 +107,20 @@
       c.lineWidth=sel?2.2:1;c.strokeStyle=sel?'#ff4f8b':(i%2?'rgba(255,255,255,.42)':'rgba(139,92,246,.75)');
       c.setLineDash(sel?[]:[5,4]);c.stroke();c.setLineDash([]);
     }
+    // kisi sepertiga, tanda pusat, dan titik pegangan (hanya saat bingkai yang digeser)
+    if(L.img&&L.mode==='f'){
+      c.save();c.beginPath();c.rect(f.x,f.y,f.w,f.h);c.clip();
+      c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.22)';c.setLineDash([3,4]);c.beginPath();
+      for(let k=1;k<3;k++){c.moveTo(f.x+f.w*k/3,f.y);c.lineTo(f.x+f.w*k/3,f.y+f.h);c.moveTo(f.x,f.y+f.h*k/3);c.lineTo(f.x+f.w,f.y+f.h*k/3)}
+      c.stroke();c.setLineDash([]);
+      const mx=f.x+f.w/2;c.strokeStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(mx-5,fy);c.lineTo(mx+5,fy);c.moveTo(mx,fy-5);c.lineTo(mx,fy+5);c.stroke();
+      c.restore();
+      HND.forEach(([a,b])=>{const x=f.x+f.w/2+a*f.w/2,y=fy+b*f.h/2;c.fillStyle='#3b9bff';c.strokeStyle='#0b1b33';c.lineWidth=1;c.beginPath();c.rect(x-4.5,y-4.5,9,9);c.fill();c.stroke()});
+    }
     // label kepala
-    const hx=L.headRight?f.x+f.w-8:f.x+8;
+    const hx=L.headRight?f.x+f.w-16:f.x+16;
     c.font='700 11px Inter,sans-serif';c.textAlign=L.headRight?'right':'left';
-    c.fillStyle='rgba(0,0,0,.6)';c.fillText('KEPALA',hx+1,f.y+f.h-9);c.fillStyle='#fff';c.fillText('KEPALA',hx,f.y+f.h-10);
+    c.fillStyle='rgba(0,0,0,.6)';c.fillText('KEPALA',hx+1,f.y+f.h-13);c.fillStyle='#fff';c.fillText('KEPALA',hx,f.y+f.h-14);
   }
 
   /* ---------- bangun tile ---------- */
@@ -246,19 +267,43 @@
   /* ---------- interaksi kanvas ---------- */
   function bindCanvas(){
     const cv=$c(),P=new Map();let pd=0;
-    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2)pd=dist();cv.classList.add('drag')});
+    const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+    const hit=(x,y)=>{   // pegangan terdekat (sudut diutamakan), atau 'in' bila di dalam bingkai
+      if(!L.img||L.mode!=='f')return null;
+      const f=geo(cv.clientWidth,cv.clientHeight).f,fy=f.y+f.h/2,tol=11;
+      for(const [a,b] of HND){if(Math.hypot(x-(f.x+f.w/2+a*f.w/2),y-(fy+b*f.h/2))<=tol)return{hx:a,hy:b}}
+      return x>=f.x&&x<=f.x+f.w&&y>=f.y&&y<=f.y+f.h?{hx:0,hy:0,inside:true}:null;
+    };
+    const cur=h=>!h?'':h.inside?'move':(h.hx&&h.hy?(h.hx*h.hy>0?'nwse-resize':'nesw-resize'):h.hx?'ew-resize':'ns-resize');
     const dist=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
+    cv.addEventListener('pointerdown',e=>{
+      cv.setPointerCapture(e.pointerId);
+      if(P.size===0){const [x,y]=rel(e),h=hit(x,y);L.rz=h&&!h.inside?{ax:-h.hx,ay:-h.hy}:null;cv.style.cursor=cur(h)}
+      P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(P.size===2){pd=dist();L.rz=null}
+      cv.classList.add('drag');
+    });
     cv.addEventListener('pointermove',e=>{
-      if(!P.has(e.pointerId)||!L.img)return;
-      const o=P.get(e.pointerId),g=geo(cv.clientWidth,cv.clientHeight),k=(L.mode==='f'?-1:1)/g.u;
+      if(!P.has(e.pointerId)){const [x,y]=rel(e);cv.style.cursor=cur(hit(x,y));return}
+      if(!L.img)return;
+      const o=P.get(e.pointerId),cw=cv.clientWidth,ch=cv.clientHeight;
+      if(L.rz&&P.size===1){   // ubah ukuran bingkai (rasio tetap), sisi/sudut seberangnya diam
+        const [x,y]=rel(e),g=geo(cw,ch),asp=(L.n+3)/4,{ax,ay}=L.rz,hx=-ax,hy=-ay,
+              px=(x-g.ic[0])/g.u,py=(y-g.ic[1])/g.u,Ax=-L.ox+ax*asp/2,Ay=-L.oy+ay/2,mn=coverSc();
+        let h=Math.max(hx?Math.max(0,(px-Ax)*hx)/asp:0,hy?Math.max(0,(py-Ay)*hy):0);
+        h=clamp(h,L.sc/Math.max(mn,1/32),L.sc/mn);
+        L.sc/=h;L.ox=-(Ax+hx*asp*h/2)/h;L.oy=-(Ay+hy*h/2)/h;
+        P.set(e.pointerId,[e.clientX,e.clientY]);change();return;
+      }
+      const g=geo(cw,ch),k=(L.mode==='f'?-1:1)/g.u;
       if(P.size===1){L.ox+=(e.clientX-o[0])*k;L.oy+=(e.clientY-o[1])*k}
       P.set(e.pointerId,[e.clientX,e.clientY]);
-      if(P.size===2){const d=dist();if(pd){L.sc*=d/pd}pd=d}
+      if(P.size===2){const d=dist();if(pd)zoomBy(d/pd);pd=d}
       L.dirty=true;change();
     });
-    const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size)cv.classList.remove('drag')};
+    const up=e=>{P.delete(e.pointerId);pd=0;if(!P.size){L.rz=null;cv.classList.remove('drag')}};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('wheel',e=>{if(!L.img)return;e.preventDefault();L.sc*=Math.exp(-e.deltaY*.0015);change()},{passive:false});
+    cv.addEventListener('wheel',e=>{if(!L.img)return;e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015))},{passive:false});
     // drag & drop
     ['dragenter','dragover'].forEach(t=>cv.addEventListener(t,e=>{e.preventDefault();cv.classList.add('over')}));
     ['dragleave','drop'].forEach(t=>cv.addEventListener(t,e=>{e.preventDefault();cv.classList.remove('over')}));
@@ -280,7 +325,7 @@
     const nudge=(dx,dy)=>{const m=L.mode==='f'?-1:1;L.ox+=m*dx;L.oy+=m*dy;change()};
     $('labUp').onclick=()=>$('labFile').click();
     $('labFile').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
-    $('labZi').onclick=()=>{L.sc*=1.1;change()};$('labZo').onclick=()=>{L.sc/=1.1;change()};
+    $('labZi').onclick=()=>zoomBy(1.1);$('labZo').onclick=()=>zoomBy(1/1.1);
     $('labL').onclick=()=>nudge(-.03,0);$('labR').onclick=()=>nudge(.03,0);$('labU').onclick=()=>nudge(0,-.03);$('labD').onclick=()=>nudge(0,.03);
     $('labFh').onclick=()=>{L.fx*=-1;change()};$('labFv').onclick=()=>{L.fy*=-1;change()};
     $('labRl').onclick=()=>{L.rot=((L.rot-45+540)%360)-180;$('labRot').value=L.rot;change()};
