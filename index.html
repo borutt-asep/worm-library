@@ -166,9 +166,16 @@
     <h3>3. Hasil</h3>
     <canvas id="labPv" aria-hidden="true"></canvas>
     <div class="lbtiles" id="labTiles" style="margin-top:12px"></div>
+    <div class="lbwearbox">
+      <div class="lbwt">Wear di preview</div>
+      <div class="lbtools" id="labWTabs"></div>
+      <div class="lbwear" id="labWGrid"></div>
+      <div class="lbtools"><button class="lbb" id="labWOff" type="button">Lepas semua</button><button class="lbb" id="labWDef" type="button">Kembali ke bawaan</button></div>
+      <p class="lbhint">Topi, mata, mulut, dan kacamata diambil dari atlas kepala game. Hanya tampil di preview; file JSON dan PNG tetap berisi tile skin saja.</p>
+    </div>
     <p class="lbinfo" id="labInfo">Belum ada gambar.</p>
     <div class="lbrow" style="margin-top:12px">
-      <label class="lbck"><input id="labEyes" type="checkbox" checked> Mata di preview</label>
+      <label class="lbck"><input id="labEyes" type="checkbox" checked> Wear di preview</label>
       <button class="lbb" id="labAnim" type="button">&#9208; Stop animasi</button>
       <label class="lbf">Panjang preview<select id="labPvLen"><option value="p">Pas gambar (utuh)</option><option value="l">Panjang (diulang)</option></select></label>
       <label class="lbf">Susunan tile di file<select id="labLay"><option value="h">Horizontal</option><option value="v">Vertikal</option></select></label>
