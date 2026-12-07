@@ -11,7 +11,7 @@
 (function(){
   const PAL=['#ff8ef5','#ffffff','#0049c0','#77b9e7','#18d2f2','#71e7d9','#e77279','#e7876f','#ff6944','#e7cb80','#26c6da','#fedeb5','#83c13b','#000000','#fc714a','#606060','#3196f0','#feec64','#f44336','#7042ba','#fca637','#31a79b','#22a8f5','#58c4f5','#ec4243','#8760c7'];
   const L={img:null,fname:'',n:4,sc:1,rot:0,fx:1,fy:1,ox:0,oy:0,
-           shape:'circle',bg:'',headRight:false,tailFirst:false,layout:'h',eyes:true,
+           shape:'circle',bg:'',headRight:true,anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
            glow:[],auto:true,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
 
   const $c=()=>$('labCv');
@@ -181,9 +181,13 @@
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
     const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='medium';
     if(L.tiles.length&&L.tiles.length===L.n&&L.glow.length===L.n){
-      const idx=orderIdx(),vj=H/4,D=2*vj,m=Math.max(2,Math.min(30,Math.floor((W-1.3*D)/(.5*vj))+1)),headX=W-.5*(W-.5*vj*(m-1)),f=Date.now()/200,PI=Math.PI;
-      const X=[],Y=[],A=[];let pb=Math.cos(-1/12*PI-f)*(1-Math.pow(16,1/12)),ub=-1;
-      for(let u=0;u<m;u++){const p=Math.cos(u/12*PI-f)*(1-Math.pow(16,-u/12));X[u]=(headX-.5*vj*u)*dpr;Y[u]=(H/2+.5*vj*p)*dpr;A[u]=Math.atan2(pb-p,u-ub);pb=p;ub=u}
+      const idx=orderIdx(),vj=H/4,D=2*vj,mMax=Math.max(2,Math.min(30,Math.floor((W-1.3*D)/(.5*vj))+1)),
+        m=L.pvLong?mMax:Math.max(1,Math.min(L.n,mMax)),   // pas = N segmen -> gambar tampil utuh satu kali, tanpa ulangan
+        headX=W-.5*(W-.5*vj*(m-1)),PI=Math.PI,now=Date.now();
+      if(L.anim)L.pvT+=(now-(L.pvLast||now))/200;L.pvLast=now;
+      const f=L.pvT,amp=L.anim?1:0;   // animasi berhenti = cacing lurus (gambar terlihat sempurna)
+      const X=[],Y=[],A=[];let pb=amp*Math.cos(-1/12*PI-f)*(1-Math.pow(16,1/12)),ub=-1;
+      for(let u=0;u<m;u++){const p=amp*Math.cos(u/12*PI-f)*(1-Math.pow(16,-u/12));X[u]=(headX-.5*vj*u)*dpr;Y[u]=(H/2+.5*vj*p)*dpr;A[u]=Math.atan2(pb-p,u-ub);pb=p;ub=u}
       for(let u=m-1;u>=0;u--){
         const k=u%L.n,t=L.tiles[idx[k]],g=L.glow[idx[k]];
         c.save();c.translate(X[u],Y[u]);c.rotate(A[u]);
@@ -243,6 +247,8 @@
     if(window.ResizeObserver)new ResizeObserver(()=>drawEditor()).observe(cv);
   }
 
+  function paintAnim(){const b=$('labAnim');b.innerHTML=L.anim?'&#9208; Stop animasi':'&#9654; Mulai animasi';b.setAttribute('aria-pressed',L.anim?'false':'true')}
+
   /* ---------- tombol & kontrol ---------- */
   function bindUI(){
     const nudge=(dx,dy)=>{L.ox+=dx;L.oy+=dy;change()};
@@ -264,6 +270,8 @@
     $('labTail').onchange=e=>{L.tailFirst=e.target.value==='t'};
     $('labLay').onchange=e=>{L.layout=e.target.value};
     $('labEyes').onchange=e=>{L.eyes=e.target.checked};
+    $('labAnim').onclick=()=>{L.anim=!L.anim;L.pvLast=0;paintAnim()};
+    $('labPvLen').onchange=e=>{L.pvLong=e.target.value==='l'};
     $('labAuto').onchange=e=>{L.auto=e.target.checked;if(L.auto)change()};
     $('labSame').onclick=()=>{const v=L.glow[L.sel];L.glow=L.glow.map(()=>v);L.auto=false;$('labAuto').checked=false;paintGlow()};
     const pal=$('labPal');pal.innerHTML=PAL.map(h=>'<button type="button" class="lbsw" data-c="'+h+'" style="background:'+h+'" aria-label="Warna '+h+'"></button>').join('');
@@ -291,9 +299,9 @@
   window.labInit=function(){
     if(!L.ready){L.ready=true;
       $('labN').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
-      $('labN').value=L.n;bindCanvas();bindUI();syncGlowUI();thumbs();refreshOut();
+      $('labN').value=L.n;$('labHeadR').checked=L.headRight;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
     }
-    requestAnimationFrame(()=>{drawEditor();cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
+    requestAnimationFrame(()=>{drawEditor();L.pvLast=0;cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
   };
   window.labStop=function(){cancelAnimationFrame(L.pvraf);L.pvraf=0};
 })();
