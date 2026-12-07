@@ -274,8 +274,6 @@
     $('labPvLen').onchange=e=>{L.pvLong=e.target.value==='l'};
     $('labAuto').onchange=e=>{L.auto=e.target.checked;if(L.auto)change()};
     $('labSame').onclick=()=>{const v=L.glow[L.sel];L.glow=L.glow.map(()=>v);L.auto=false;$('labAuto').checked=false;paintGlow()};
-    const pal=$('labPal');pal.innerHTML=PAL.map(h=>'<button type="button" class="lbsw" data-c="'+h+'" style="background:'+h+'" aria-label="Warna '+h+'"></button>').join('');
-    pal.onclick=e=>{const b=e.target.closest('.lbsw');if(!b)return;L.glow[L.sel]=b.dataset.c;L.auto=false;$('labAuto').checked=false;paintGlow()};
     const nm=()=>($('labName').value.trim()||'skin_buatan').replace(/[^\w.-]+/g,'_');
     $('labDl').onclick=async()=>{
       const fn=nm()+'.json',json=buildJson();
