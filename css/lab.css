@@ -59,3 +59,13 @@ body.lab .bar, body.lab #main, body.lab #sub, body.lab #aboutV { display:none; }
 .lbhint { margin:12px 0 0; font:400 12.5px/1.6 "Inter",sans-serif; color:var(--mute); }
 .lbhint b { color:var(--ink); font-weight:600; }
 @media (max-width:560px) { #labV { padding:6px 12px 50px; } #labCv { height:260px; } .lbf input[type=range] { width:130px; } }
+
+.lbwearbox { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.lbwt { font:700 12px/1 "Inter",sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); }
+.lbwear { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; max-height:220px; overflow-y:auto; padding:2px; }
+.lbwi { width:56px; height:56px; padding:3px; border-radius:12px; border:2px solid transparent; background:rgba(var(--w),.06); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.lbwi canvas { width:100%; height:100%; display:block; }
+.lbwi:hover { background:rgba(var(--w),.14); }
+.lbwi.on { border-color:var(--acc); }
+.lbwi.none { font:600 11px/1 "Inter",sans-serif; color:var(--ink); }
+.lbwi:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
