@@ -11,7 +11,7 @@
 (function(){
   const PAL=['#ff8ef5','#ffffff','#0049c0','#77b9e7','#18d2f2','#71e7d9','#e77279','#e7876f','#ff6944','#e7cb80','#26c6da','#fedeb5','#83c13b','#000000','#fc714a','#606060','#3196f0','#feec64','#f44336','#7042ba','#fca637','#31a79b','#22a8f5','#58c4f5','#ec4243','#8760c7'];
   const L={img:null,fname:'',n:4,sc:1,rot:0,fx:1,fy:1,ox:0,oy:0,
-           shape:'circle',bg:'',headRight:true,anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
+           shape:'circle',bg:'',headRight:true,mode:'f',anim:true,pvT:0,pvLast:0,pvLong:false,tailFirst:false,layout:'h',eyes:true,
            glow:[],auto:true,sel:0,tiles:[],raf:0,pvraf:0,dirty:true,ready:false};
 
   const $c=()=>$('labCv');
@@ -24,6 +24,24 @@
     return{x:(cw-w)/2,y:(ch-h)/2,w,h,S:h};
   }
 
+  // Mode 'f' (bingkai crop digeser): gambar diam di tengah kanvas (diperkecil agar muat), bingkai yang bergerak di atasnya.
+  // Mode 'i' (gambar digeser): bingkai diam, gambar yang bergerak. Keduanya memakai ox/oy yang sama (posisi gambar terhadap bingkai).
+  function bbox(){   // ukuran kotak pembatas gambar yang sudah diputar, dalam satuan S
+    const t=L.rot*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t)),w=L.img.naturalWidth*L.sc,h=L.img.naturalHeight*L.sc;
+    return{w:w*c+h*s,h:w*s+h*c};
+  }
+  function geo(cw,ch){
+    const f0=frame(cw,ch);
+    if(L.mode!=='f'||!L.img)return{f:f0,ic:[f0.x+f0.w/2,f0.y+f0.h/2],u:f0.S,fixed:false};
+    const b=bbox(),pad=14,asp=(L.n+3)/4,u=Math.min(f0.S,(cw-2*pad)/b.w,(ch-2*pad)/b.h);
+    const fcx=cw/2-L.ox*u,fcy=ch/2-L.oy*u;
+    return{f:{x:fcx-u*asp/2,y:fcy-u/2,w:u*asp,h:u,S:u},ic:[cw/2,ch/2],u,fixed:true};
+  }
+  function clampOff(){   // pusat bingkai tidak boleh keluar dari gambar
+    if(!L.img||L.mode!=='f')return;
+    const b=bbox();L.ox=clamp(L.ox,-b.w/2,b.w/2);L.oy=clamp(L.oy,-b.h/2,b.h/2);
+  }
+
   /* ---------- transformasi gambar ---------- */
   // sc = tinggi gambar (piksel gambar -> satuan S). Offset ox/oy dalam satuan S dari pusat bingkai.
   function autoFit(){
@@ -33,8 +51,8 @@
     L.sc=Math.max(bw/L.img.naturalWidth,bh/L.img.naturalHeight);L.ox=L.oy=0;
   }
   function resetAll(){L.rot=0;L.fx=L.fy=1;$('labRot').value=0;autoFit();change()}
-  function applyTf(c,cx,cy,u){
-    c.translate(cx+L.ox*u,cy+L.oy*u);c.rotate(L.rot*Math.PI/180);c.scale(L.fx*L.sc*u,L.fy*L.sc*u);
+  function applyTf(c,cx,cy,u,fixed){
+    if(fixed)c.translate(cx,cy);else c.translate(cx+L.ox*u,cy+L.oy*u);c.rotate(L.rot*Math.PI/180);c.scale(L.fx*L.sc*u,L.fy*L.sc*u);
   }
 
   /* ---------- gambar editor ---------- */
@@ -50,12 +68,12 @@
     if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
     const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingQuality='high';
     c.fillStyle='#14141a';c.fillRect(0,0,cw,ch);
-    const f=frame(cw,ch),cx=f.x+f.w/2,cy=f.y+f.h/2;
+    const g=geo(cw,ch),f=g.f,cx=g.ic[0],cy=g.ic[1],fy=f.y+f.h/2;
     checker(c,f);
     if(L.img){
-      c.save();c.globalAlpha=.32;applyTf(c,cx,cy,f.S);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();   // gambar penuh, redup
+      c.save();c.globalAlpha=.32;applyTf(c,cx,cy,f.S,g.fixed);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();   // gambar penuh, redup
       c.save();c.beginPath();c.rect(f.x,f.y,f.w,f.h);c.clip();
-      applyTf(c,cx,cy,f.S);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();                              // bagian di dalam bingkai
+      applyTf(c,cx,cy,f.S,g.fixed);c.drawImage(L.img,-L.img.naturalWidth/2,-L.img.naturalHeight/2);c.restore();                              // bagian di dalam bingkai
     }else{
       c.fillStyle='rgba(255,255,255,.55)';c.font='600 15px Inter,sans-serif';c.textAlign='center';
       c.fillText('Seret gambar ke sini, tempel (Ctrl+V), atau klik Upload',cw/2,ch/2-6);
@@ -66,7 +84,7 @@
     // lingkaran tile
     for(let i=0;i<L.n;i++){
       const x=f.x+f.S/2+i*f.S/4,sel=i===L.sel;
-      c.beginPath();c.arc(x,cy,f.S/2-.5,0,Math.PI*2);
+      c.beginPath();c.arc(x,fy,f.S/2-.5,0,Math.PI*2);
       c.lineWidth=sel?2.2:1;c.strokeStyle=sel?'#ff4f8b':(i%2?'rgba(255,255,255,.42)':'rgba(139,92,246,.75)');
       c.setLineDash(sel?[]:[5,4]);c.stroke();c.setLineDash([]);
     }
@@ -165,7 +183,7 @@
     $('labInfo').textContent=has?L.n+' tile, '+(L.n===1?'1 segmen':'ukuran bingkai '+(L.n+3)+':4')+', tile 128x128 px'+(L.shape==='circle'?' (bulat)':' (persegi)'):'Belum ada gambar.';
   }
   function change(){
-    L.dirty=true;
+    clampOff();L.dirty=true;
     cancelAnimationFrame(L.raf);
     L.raf=requestAnimationFrame(()=>{
       if(L.dirty){L.dirty=false;buildTiles();syncGlowUI();thumbs();refreshOut()}
@@ -224,8 +242,8 @@
     const dist=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
     cv.addEventListener('pointermove',e=>{
       if(!P.has(e.pointerId)||!L.img)return;
-      const o=P.get(e.pointerId),f=frame(cv.clientWidth,cv.clientHeight);
-      if(P.size===1){L.ox+=(e.clientX-o[0])/f.S;L.oy+=(e.clientY-o[1])/f.S}
+      const o=P.get(e.pointerId),g=geo(cv.clientWidth,cv.clientHeight),k=(L.mode==='f'?-1:1)/g.u;
+      if(P.size===1){L.ox+=(e.clientX-o[0])*k;L.oy+=(e.clientY-o[1])*k}
       P.set(e.pointerId,[e.clientX,e.clientY]);
       if(P.size===2){const d=dist();if(pd){L.sc*=d/pd}pd=d}
       L.dirty=true;change();
@@ -251,7 +269,7 @@
 
   /* ---------- tombol & kontrol ---------- */
   function bindUI(){
-    const nudge=(dx,dy)=>{L.ox+=dx;L.oy+=dy;change()};
+    const nudge=(dx,dy)=>{const m=L.mode==='f'?-1:1;L.ox+=m*dx;L.oy+=m*dy;change()};
     $('labUp').onclick=()=>$('labFile').click();
     $('labFile').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
     $('labZi').onclick=()=>{L.sc*=1.1;change()};$('labZo').onclick=()=>{L.sc/=1.1;change()};
@@ -270,6 +288,7 @@
     $('labTail').onchange=e=>{L.tailFirst=e.target.value==='t'};
     $('labLay').onchange=e=>{L.layout=e.target.value};
     $('labEyes').onchange=e=>{L.eyes=e.target.checked};
+    $('labMode').onchange=e=>{L.mode=e.target.value;change()};
     $('labAnim').onclick=()=>{L.anim=!L.anim;L.pvLast=0;paintAnim()};
     $('labPvLen').onchange=e=>{L.pvLong=e.target.value==='l'};
     $('labAuto').onchange=e=>{L.auto=e.target.checked;if(L.auto)change()};
@@ -296,8 +315,8 @@
   /* ---------- siklus hidup ---------- */
   window.labInit=function(){
     if(!L.ready){L.ready=true;
-      $('labN').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
-      $('labN').value=L.n;$('labHeadR').checked=L.headRight;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
+      $('labN').innerHTML=Array.from({length:9},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' tile ('+(i+4)+':4)</option>').join('');
+      $('labN').value=L.n;$('labHeadR').checked=L.headRight;$('labMode').value=L.mode;bindCanvas();paintAnim();bindUI();syncGlowUI();thumbs();refreshOut();
     }
     requestAnimationFrame(()=>{drawEditor();L.pvLast=0;cancelAnimationFrame(L.pvraf);L.pvraf=requestAnimationFrame(pvFrame)});
   };
